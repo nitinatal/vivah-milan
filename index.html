@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivah Milan</title>
+<meta name="theme-color" content="#7a1f3d">
+<meta name="claude:search" content="A mobile-first pre-marriage compatibility app with a Hindi / English language switch. A future groom and bride each enter name, date and time of birth, then answer a detailed questionnaire on background, upbringing, personality, mental wellbeing, attachment, communication, life priorities, values, money, likes and dislikes, and love language. It shows a profile for each person, a psychological compatibility score, a Vedic Ashtakoot guna milan out of 36, and a combined result. Warm maroon and gold wedding-style design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+/* Plan: warm wedding palette (maroon + gold on cream), one centered mobile column, cards, pill answers */
+:root{--bg:#fbf6ef;--card:#fff;--ink:#2b1a1f;--mute:#7a6a6f;--line:#eadfd3;--pri:#7a1f3d;--gold:#c9973b;--soft:#f6ebe0;--ok:#2f7d5b;--warn:#b7791f;--bad:#b3383b;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#171113;--card:#231a1d;--ink:#f3e9e4;--mute:#b6a6ab;--line:#3a2c31;--pri:#e0789a;--gold:#e2b968;--soft:#2e2226;--ok:#5fc596;--warn:#e9b25a;--bad:#ef7a7c;--on:#1a1013}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Devanagari",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+button{font:inherit;cursor:pointer;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(135deg,#7a1f3d,#4e1227);color:#fff;padding:14px 16px 22px;text-align:center}
+.top h1{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:26px;margin:0}
+.top p{margin:2px 0 0;opacity:.85;font-size:14px}
+.orn{color:#e2b968;font-size:13px;letter-spacing:6px}
+.lang{display:inline-flex;background:rgba(255,255,255,.14);border-radius:99px;padding:3px;margin-bottom:8px}
+.lang button{border:0;background:none;color:#fff;font-size:13px;font-weight:600;padding:4px 14px;border-radius:99px}
+.lang button.on{background:#fff;color:#7a1f3d}
+</style>
+<header class="top"><div class="lang" role="group" aria-label="Language"><button id="lg-hi" onclick="setLang('hi')">हिंदी</button><button id="lg-en" onclick="setLang('en')">English</button></div><div class="lang" id="adminbar"><button onclick="homeNav()">🏠</button><button onclick="go('settings')">⚙</button></div>
+<div class="orn">✦ ❀ ✦</div><h1 id="htitle">Vivah Milan</h1><p id="hsub"></p></header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h2{font-size:19px;margin:0 0 6px}.card h3{font-size:16px;margin:14px 0 6px}
+.mute{color:var(--mute);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px 16px;font-weight:600;background:var(--pri);color:var(--on);margin-top:10px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.steps{margin:8px 0 0;padding:0;list-style:none}.steps li{display:flex;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.steps b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--pri);display:grid;place-items:center;font-size:14px}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input.in{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.who{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--pri)}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--gold));border-radius:99px}
+.q{padding:14px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}
+.q.miss{background:color-mix(in srgb,var(--bad) 8%,transparent);border-radius:10px;padding:14px 8px}
+.qt{font-weight:500;margin-bottom:8px}
+.lik{display:flex;gap:6px}.lik button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 0;font-weight:600}
+.lik button.on,.opts button.on{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:3px}
+.opts{display:grid;gap:6px}.opts button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 0}.tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.ring{display:block;margin:6px auto}
+.dim{margin:12px 0}.dim .h{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin-bottom:4px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600}
+.t-ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.t-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.t-bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+ul.pts{margin:6px 0;padding-left:20px}ul.pts li{margin:6px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;margin-top:4px}.pair div{background:var(--soft);border-radius:8px;padding:6px 8px}
+.note{font-size:13px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}
+.sample{display:inline-block;font-size:11px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:0 6px;margin-bottom:6px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.split div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.split b{display:block;font-size:22px}
+table.k{width:100%;border-collapse:collapse;font-size:14px}table.k td,table.k th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}table.k td:last-child,table.k th:last-child{text-align:right;white-space:nowrap}
+.top .lang{margin:0 4px 8px}.client #adminbar{display:none}
+.rec{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rbt{display:flex;gap:4px;flex:none}.rbt button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;font-size:16px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+textarea.in,select.in{width:100%}.btn.green{background:#2e7d32}
+#toast{display:none;position:fixed;left:12px;right:12px;bottom:14px;background:#2b1a1f;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;z-index:50;max-width:540px;margin:0 auto}
+#printarea{display:none}.ptitle{color:#7a1f3d}
+@media print{.top,#app,#toast,.wrap{display:none!important}#printarea{display:block!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}.pbk{break-before:page}.bar,.bar i,.tag,.sample,.split div,.pair div,.note{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<main class="wrap" id="app"></main><div id="printarea"></div><div id="toast"></div>
+
+<script>
+/* ===== भाषा / Language ===== */
+let LANG="hi";try{LANG=localStorage.getItem("komal-lang")||"hi"}catch(e){}
+const L=x=>Array.isArray(x)?x[LANG==="en"?1:0]:(x&&typeof x==="object"&&x.hi?x[LANG]:x);
+function setLang(l){LANG=l;try{localStorage.setItem("komal-lang",l)}catch(e){}hdr();render()}
+function hdr(){document.body.classList.toggle("client",typeof CLIENT!=="undefined"&&CLIENT);document.documentElement.lang=LANG;document.getElementById("htitle").textContent="Vivah Milan";
+ document.getElementById("hsub").textContent=L(["विवाह-पूर्व अनुकूलता जाँच · मनोविज्ञान · गुण मिलान","Pre-marriage compatibility · Psychology · Guna Milan"]);
+ document.title="Vivah Milan";
+ ["hi","en"].forEach(k=>document.getElementById("lg-"+k).classList.toggle("on",LANG===k))}
+
+/* ===== प्रश्नावली / Questionnaire ===== */
+const SECS=[
+{id:"bg",icon:"🎓",title:["पृष्ठभूमि","Background"],desc:["शिक्षा, काम और परिवार की स्थिति","Education, work and family situation"],qs:[
+{id:"edu",t:["आपकी शिक्षा?","Your education?"],type:"c",b:1,ord:1,opts:[["12वीं तक","Up to 12th"],["स्नातक (Graduate)","Graduate"],["स्नातकोत्तर (Post-graduate)","Post-graduate"],["प्रोफ़ेशनल (CA, डॉक्टर, इंजीनियर, वकील आदि)","Professional (CA, doctor, engineer, lawyer etc.)"]]},
+{id:"job",t:["आपका काम?","Your work?"],type:"c",opts:[["प्राइवेट नौकरी","Private job"],["सरकारी नौकरी","Government job"],["अपना व्यवसाय / पारिवारिक व्यवसाय","Own / family business"],["स्वतंत्र पेशेवर (प्रैक्टिस / फ़्रीलांस)","Independent professional (practice / freelance)"],["अभी पढ़ाई / तैयारी","Still studying / preparing"]]},
+{id:"place",t:["आपका बचपन कहाँ बीता?","Where did you grow up?"],type:"c",b:1,ord:1,opts:[["गाँव / क़स्बा","Village / small town"],["छोटा या मध्यम शहर","Small or mid-size city"],["महानगर (मेट्रो)","Metro city"]]},
+{id:"econ",t:["परिवार की आर्थिक स्थिति?","Family's financial status?"],type:"c",b:1,ord:1,opts:[["साधारण","Modest"],["मध्यम वर्ग","Middle class"],["संपन्न","Well-off"]]},
+{id:"sib",t:["भाई-बहनों में आपका स्थान?","Your position among siblings?"],type:"c",opts:[["इकलौता / इकलौती संतान","Only child"],["सबसे बड़ा / बड़ी","Eldest"],["बीच का / बीच की","Middle"],["सबसे छोटा / छोटी","Youngest"]]}]},
+{id:"up",icon:"🏡",title:["परवरिश","Upbringing"],desc:["आपका बचपन और घर का माहौल कैसा था?","What was your childhood and home environment like?"],qs:[
+{id:"fam",t:["आप किस तरह के परिवार में बड़े हुए?","What kind of family did you grow up in?"],type:"c",opts:[["संयुक्त परिवार","Joint family"],["एकल परिवार (माता-पिता व भाई-बहन)","Nuclear family (parents and siblings)"],["एकल अभिभावक","Single parent"],["अन्य (हॉस्टल / रिश्तेदार)","Other (hostel / relatives)"]]},
+{id:"par",t:["माता-पिता की परवरिश का तरीका कैसा था?","How did your parents raise you?"],type:"c",opts:[["बहुत सख़्त — नियम ज़्यादा, बातचीत कम","Very strict — many rules, little discussion"],["प्यार भी और नियम भी — संतुलित","Love and rules both — balanced"],["बहुत छूट — ज़्यादा रोक-टोक नहीं","Very lenient — few restrictions"],["ज़्यादा ध्यान नहीं मिला — सब ख़ुद सीखा","Not much attention — learned on my own"]]},
+{id:"pc",t:["घर में माता-पिता के झगड़े आमतौर पर कैसे सुलझते थे?","How were your parents' disagreements usually resolved?"],type:"c",opts:[["शांति से बात करके","By talking calmly"],["ऊँची आवाज़ में बहस / झगड़ा","Loud arguments / fights"],["चुप्पी और कई दिन मनमुटाव","Silence and days of resentment"],["झगड़े कभी सामने नहीं आते थे","Fights were never shown openly"]]},
+{id:"emo",t:["घर में भावनाएँ (प्यार, दुख, नाराज़गी) कैसे व्यक्त होती थीं?","How were feelings (love, sadness, anger) expressed at home?"],type:"c",opts:[["खुलकर","Openly"],["कुछ हद तक","To some extent"],["लगभग नहीं","Hardly at all"]]},
+{id:"dec",t:["घर के बड़े फ़ैसले कौन लेता था?","Who made the big decisions at home?"],type:"c",opts:[["पिता","Father"],["माता","Mother"],["माता-पिता मिलकर","Both parents together"],["दादा-दादी / बड़े-बुज़ुर्ग","Grandparents / elders"]]},
+{id:"warm",t:["बचपन में मुझे सुरक्षित और प्यार भरा माहौल मिला","I had a safe and loving environment as a child"],type:"l",tr:"WARM"},
+{id:"pres",t:["पढ़ाई या करियर को लेकर मुझ पर बहुत दबाव रहा","I faced a lot of pressure about studies or career"],type:"l",tr:"PRES"}]},
+{id:"pers",icon:"🧠",title:["व्यक्तित्व","Personality"],desc:["आप स्वभाव से कैसे हैं? 1 = बिल्कुल असहमत, 5 = पूरी तरह सहमत","What is your nature? 1 = strongly disagree, 5 = strongly agree"],qs:[
+{id:"e1",t:["लोगों के बीच रहकर मैं ऊर्जावान महसूस करता/करती हूँ","I feel energised being around people"],type:"l",tr:"E"},
+{id:"e2",t:["मुझे अकेले समय बिताना ज़्यादा पसंद है","I prefer spending time alone"],type:"l",tr:"E",rev:1},
+{id:"a1",t:["मैं दूसरों की भावनाओं का ध्यान रखता/रखती हूँ","I take care of other people's feelings"],type:"l",tr:"A"},
+{id:"a2",t:["बहस में मैं अपनी बात पर अड़ा/अड़ी रहता/रहती हूँ","In an argument I stick stubbornly to my point"],type:"l",tr:"A",rev:1},
+{id:"c1",t:["मैं काम योजना बनाकर और समय पर करता/करती हूँ","I plan my work and do it on time"],type:"l",tr:"C"},
+{id:"c2",t:["मेरी चीज़ें और काम अक्सर बिखरे रहते हैं","My things and work are often disorganised"],type:"l",tr:"C",rev:1},
+{id:"n1",t:["मैं जल्दी चिंतित या परेशान हो जाता/जाती हूँ","I get worried or upset easily"],type:"l",tr:"N"},
+{id:"n2",t:["दबाव में भी मैं शांत रहता/रहती हूँ","I stay calm even under pressure"],type:"l",tr:"N",rev:1},
+{id:"o1",t:["मुझे नई जगहें, नए विचार और अनुभव पसंद हैं","I like new places, ideas and experiences"],type:"l",tr:"O"},
+{id:"o2",t:["मुझे पुराने तौर-तरीके ही ठीक लगते हैं","I prefer the traditional ways of doing things"],type:"l",tr:"O",rev:1}]},
+{id:"mind",icon:"🌿",title:["मानसिक स्वास्थ्य व भावनाएँ","Mental Health & Emotions"],desc:["पिछले कुछ महीनों के आधार पर ईमानदारी से उत्तर दें","Answer honestly, based on the last few months"],qs:[
+{id:"m1",t:["मैं अक्सर उदास, थका या निराश महसूस करता/करती हूँ","I often feel sad, tired or hopeless"],type:"l",tr:"SAD"},
+{id:"m2",t:["तनाव में मैं किसी अपने से खुलकर बात कर लेता/लेती हूँ","When stressed, I talk openly with someone close"],type:"l",tr:"TALK"},
+{id:"m3",t:["ज़रूरत पड़ने पर काउंसलिंग या मदद लेना मुझे ठीक लगता है","I am comfortable taking counselling or help when needed"],type:"l",tr:"HELP"},
+{id:"m4",t:["मैं ख़ुद को जैसा हूँ, वैसा स्वीकार करता/करती हूँ","I accept myself as I am"],type:"l",tr:"SELF"},
+{id:"m5",t:["साथी किसी और से ज़्यादा बात करे तो मुझे जलन होती है","I feel jealous if my partner talks a lot with someone else"],type:"l",tr:"JEAL"},
+{id:"m6",t:["छोटी-छोटी बातों पर मुझे बहुत गुस्सा आ जाता है","I get very angry over small things"],type:"l",tr:"ANG"}]},
+{id:"att",icon:"💞",title:["लगाव शैली (Attachment)","Attachment Style"],desc:["रिश्तों में आप कैसा महसूस करते हैं?","How do you feel in close relationships?"],qs:[
+{id:"x1",t:["मुझे डर रहता है कि कोई अपना मुझे छोड़ देगा","I fear that someone close will leave me"],type:"l",tr:"ANX"},
+{id:"x2",t:["मैसेज का जवाब देर से आए तो मैं बेचैन हो जाता/जाती हूँ","I get restless when a reply to my message is late"],type:"l",tr:"ANX"},
+{id:"x3",t:["मुझे बार-बार भरोसा दिलाने की ज़रूरत पड़ती है","I need reassurance again and again"],type:"l",tr:"ANX"},
+{id:"v1",t:["बहुत ज़्यादा नज़दीकी से मैं असहज हो जाता/जाती हूँ","Too much closeness makes me uncomfortable"],type:"l",tr:"AVO"},
+{id:"v2",t:["अपनी भावनाएँ बताना मुझे मुश्किल लगता है","I find it hard to share my feelings"],type:"l",tr:"AVO"},
+{id:"v3",t:["मुश्किल समय में मैं अकेले ही निपटना पसंद करता/करती हूँ","In hard times I prefer to cope alone"],type:"l",tr:"AVO"}]},
+{id:"com",icon:"🗣️",title:["संवाद व झगड़ा","Communication & Conflict"],desc:["असहमति होने पर आप क्या करते हैं?","What do you do when you disagree?"],qs:[
+{id:"cs",t:["किसी बात पर नाराज़गी हो तो आप आमतौर पर…","When upset about something, you usually…"],type:"c",opts:[["तुरंत बात करके सुलझाता/सुलझाती हूँ","Talk it out right away"],["पहले शांत होता/होती हूँ, फिर बात करता/करती हूँ","Calm down first, then talk"],["चुप हो जाता/जाती हूँ, बात टाल देता/देती हूँ","Go quiet and avoid the topic"],["गुस्से में तेज़ बोल देता/देती हूँ","Speak loudly in anger"]]},
+{id:"acc",t:["मैं अपनी गलती आसानी से मान लेता/लेती हूँ","I admit my mistakes easily"],type:"l",tr:"ACC"},
+{id:"lis",t:["मैं ध्यान से सुनता/सुनती हूँ, बीच में नहीं टोकता/टोकती","I listen carefully without interrupting"],type:"l",tr:"LIS"},
+{id:"sorry",t:["झगड़े के बाद पहल करके बात करना मेरे लिए आसान है","After a fight, it is easy for me to make the first move"],type:"l",tr:"REP"}]},
+{id:"pri",icon:"🧭",title:["जीवन की प्राथमिकताएँ","Life Priorities"],desc:["आपके जीवन में ये चीज़ें कितनी ज़रूरी हैं? 1 = कम ज़रूरी, 5 = बहुत ज़रूरी","How important are these in your life? 1 = less important, 5 = very important"],ends:[["कम ज़रूरी","Less important"],["बहुत ज़रूरी","Very important"]],qs:[
+{id:"p_car",t:["करियर और तरक्की","Career and growth"],type:"l",pri:["करियर","Career"]},
+{id:"p_money",t:["पैसा और आर्थिक सुरक्षा","Money and financial security"],type:"l",pri:["आर्थिक सुरक्षा","Financial security"]},
+{id:"p_fam",t:["माता-पिता और परिवार","Parents and family"],type:"l",pri:["माता-पिता व परिवार","Parents & family"]},
+{id:"p_sp",t:["जीवनसाथी के साथ समय","Time with spouse"],type:"l",pri:["जीवनसाथी के साथ समय","Time with spouse"]},
+{id:"p_kids",t:["बच्चे और उनकी परवरिश","Children and raising them"],type:"l",pri:["बच्चे","Children"]},
+{id:"p_health",t:["स्वास्थ्य और फ़िटनेस","Health and fitness"],type:"l",pri:["स्वास्थ्य","Health"]},
+{id:"p_spi",t:["धर्म और आध्यात्मिकता","Religion and spirituality"],type:"l",pri:["आध्यात्मिकता","Spirituality"]},
+{id:"p_trav",t:["घूमना और नए अनुभव","Travel and new experiences"],type:"l",pri:["घूमना व अनुभव","Travel & experiences"]},
+{id:"p_stat",t:["समाज में मान-प्रतिष्ठा","Social status and respect"],type:"l",pri:["मान-प्रतिष्ठा","Social status"]},
+{id:"goal",t:["अगले 5 साल का आपका सबसे बड़ा लक्ष्य?","Your biggest goal for the next 5 years?"],type:"c",g:1,opts:[["करियर में ऊँचाई","Career growth"],["घर-गाड़ी, आर्थिक स्थिरता","House, car, financial stability"],["परिवार शुरू करना","Starting a family"],["अपना व्यवसाय खड़ा करना","Building my own business"],["दुनिया घूमना, नए अनुभव","Travelling, new experiences"]]},
+{id:"cvf",t:["करियर और परिवार में टकराव हो तो?","If career and family clash?"],type:"c",g:1,ord:1,opts:[["परिवार पहले","Family first"],["परिस्थिति के अनुसार","Depends on the situation"],["करियर पहले","Career first"]]}]},
+{id:"val",icon:"🎯",title:["मूल्य व जीवनशैली","Values & Lifestyle"],desc:["शादी के बाद की ज़िंदगी को आप कैसे देखते हैं?","How do you see life after marriage?"],qs:[
+{id:"live",t:["शादी के बाद कहाँ रहना चाहेंगे?","Where would you like to live after marriage?"],type:"c",v:1,crit:1,ord:1,flex:3,opts:[["संयुक्त परिवार में","With the joint family"],["अलग घर, पर परिवार के पास","Separate home, near family"],["पूरी तरह अलग / दूसरे शहर","Fully separate / another city"],["कोई फ़र्क नहीं पड़ता","Doesn't matter"]]},
+{id:"prole",t:["शादी के बाद आपके फ़ैसलों में माता-पिता की भूमिका?","Parents' role in your decisions after marriage?"],type:"c",v:1,crit:1,ord:1,opts:[["मुख्य फ़ैसले वही लेंगे","They will take the main decisions"],["सलाह लेंगे, फ़ैसला हम दोनों का","We'll consult them, but decide together"],["कोई ख़ास भूमिका नहीं","No major role"]]},
+{id:"kids",t:["बच्चों के बारे में आपकी सोच?","Your thoughts on children?"],type:"c",v:1,crit:1,flex:3,near:[[0,1]],opts:[["जल्दी (1–2 साल में)","Soon (within 1–2 years)"],["3–5 साल बाद","After 3–5 years"],["बच्चे नहीं चाहिए","Don't want children"],["अभी तय नहीं","Not decided yet"]]},
+{id:"car",t:["शादी के बाद पत्नी के करियर के बारे में?","About the wife's career after marriage?"],type:"c",v:1,crit:1,ord:1,opts:[["नौकरी / व्यवसाय ज़रूर करें","She should definitely work / do business"],["उनकी अपनी मर्ज़ी","Her own choice"],["घर संभालना बेहतर","Better to manage the home"]]},
+{id:"chores",t:["घर के काम कैसे बँटने चाहिए?","How should household work be shared?"],type:"c",v:1,ord:1,opts:[["बराबर बाँटेंगे","Shared equally"],["जिसके पास समय हो","Whoever has time"],["पारंपरिक बँटवारा","Traditional division"]]},
+{id:"rel",t:["धर्म, पूजा-पाठ और परंपराओं का महत्व?","Importance of religion, rituals and traditions?"],type:"c",v:1,ord:1,opts:[["बहुत ज़्यादा","Very high"],["सामान्य","Moderate"],["कम","Low"]]},
+{id:"food",t:["खान-पान","Food habits"],type:"c",v:1,flex:2,opts:[["शाकाहारी","Vegetarian"],["मांसाहारी","Non-vegetarian"],["कोई भी चलेगा","Either is fine"]]}]},
+{id:"mon",icon:"💰",title:["पैसा","Money"],desc:["पैसों को लेकर आपकी आदतें और अपेक्षाएँ","Your habits and expectations about money"],qs:[
+{id:"spend",t:["आपकी ख़र्च करने की आदत?","Your spending habit?"],type:"c",v:1,ord:1,opts:[["ज़्यादा बचत करने वाला/वाली","Mostly a saver"],["संतुलित","Balanced"],["खुलकर ख़र्च करने वाला/वाली","Free spender"]]},
+{id:"mgmt",t:["शादी के बाद पैसों का प्रबंधन?","Managing money after marriage?"],type:"c",v:1,opts:[["संयुक्त खाता — सब साझा","Joint account — everything shared"],["अपना-अपना, साझा ख़र्च बाँटकर","Separate, split shared expenses"],["एक व्यक्ति पूरा हिसाब संभाले","One person manages it all"]]},
+{id:"psup",t:["अपने माता-पिता को आर्थिक सहायता?","Financial support to your parents?"],type:"c",v:1,ord:1,opts:[["हाँ, नियमित रूप से","Yes, regularly"],["ज़रूरत पड़ने पर","When needed"],["ज़रूरत नहीं","Not needed"]]},
+{id:"debt",t:["लोन / EMI लेकर बड़ी चीज़ें ख़रीदना?","Buying big things on loan / EMI?"],type:"c",v:1,ord:1,opts:[["ठीक है, ज़रूरत हो तो","Fine, if needed"],["सोच-समझकर, कम से कम","Carefully, as little as possible"],["बिल्कुल नहीं","Not at all"]]}]},
+{id:"like",icon:"🎨",title:["पसंद-नापसंद व आदतें","Likes, Dislikes & Habits"],desc:["रोज़मर्रा की आदतें अक्सर सबसे ज़्यादा टकराती हैं","Everyday habits often clash the most"],qs:[
+{id:"sleep",t:["आप किस तरह के व्यक्ति हैं?","What kind of person are you?"],type:"c",h:1,ord:1,opts:[["सुबह जल्दी उठने वाले","Early riser"],["बीच में","In between"],["रात देर तक जागने वाले","Night owl"]]},
+{id:"clean",t:["साफ़-सफ़ाई और व्यवस्था?","Cleanliness and order?"],type:"c",h:1,ord:1,opts:[["बहुत साफ़-सुथरा, हर चीज़ जगह पर","Very neat, everything in place"],["सामान्य","Average"],["ज़्यादा परवाह नहीं","Don't care much"]]},
+{id:"phone",t:["फ़ोन / सोशल मीडिया पर रोज़ का समय?","Daily time on phone / social media?"],type:"c",h:1,ord:1,opts:[["बहुत ज़्यादा (3+ घंटे)","A lot (3+ hours)"],["मध्यम (1–3 घंटे)","Moderate (1–3 hours)"],["कम (1 घंटे से कम)","Little (under 1 hour)"]]},
+{id:"smoke",t:["धूम्रपान / शराब?","Smoking / alcohol?"],type:"c",h:1,crit:1,ord:1,opts:[["कभी नहीं","Never"],["कभी-कभार (सामाजिक अवसरों पर)","Occasionally (social occasions)"],["नियमित रूप से","Regularly"]]},
+{id:"pets",t:["पालतू जानवर?","Pets?"],type:"c",h:1,ord:1,opts:[["बहुत पसंद","Love them"],["ठीक है","Okay"],["पसंद नहीं","Don't like"]]},
+{id:"ent",t:["खाली समय में सबसे ज़्यादा क्या पसंद?","What do you like most in free time?"],type:"c",h:1,opts:[["फ़िल्में / वेब-सीरीज़","Movies / web series"],["संगीत / नृत्य","Music / dance"],["खेल / फ़िटनेस","Sports / fitness"],["किताबें / कला","Books / art"],["दोस्तों-रिश्तेदारों से मिलना","Meeting friends and relatives"]]},
+{id:"wk",t:["छुट्टी का दिन?","A day off?"],type:"c",h:1,opts:[["घर पर आराम","Rest at home"],["दोस्तों / परिवार से मिलना","Meet friends / family"],["घूमना-फिरना, बाहर जाना","Go out, explore"]]},
+{id:"fest",t:["त्योहार और सामाजिक कार्यक्रम?","Festivals and social events?"],type:"c",h:1,ord:1,opts:[["बहुत धूमधाम से","With great celebration"],["सामान्य","Moderately"],["सादगी से","Simply"]]},
+{id:"dis",t:["साथी की कौन सी आदत आपको सबसे ज़्यादा बुरी लगेगी?","Which habit in a partner would bother you most?"],type:"c",opts:[["झूठ बोलना / बातें छिपाना","Lying / hiding things"],["देर करना / वादा तोड़ना","Being late / breaking promises"],["धूम्रपान / शराब","Smoking / alcohol"],["हर समय फ़ोन में रहना","Always on the phone"],["गंदगी / अव्यवस्था","Mess / disorder"],["फ़िज़ूलख़र्ची","Wasteful spending"],["गुस्सा / चिल्लाना","Anger / shouting"],["माता-पिता की ज़्यादा दख़लअंदाज़ी","Too much interference from parents"]]}]},
+{id:"love",icon:"🌹",title:["प्रेम व अपनापन","Love & Affection"],desc:["आपको सबसे ज़्यादा प्यार कब महसूस होता है?","When do you feel most loved?"],qs:[
+{id:"ll",t:["मुझे सबसे ज़्यादा प्यार तब महसूस होता है जब साथी…","I feel most loved when my partner…"],type:"c",opts:[["तारीफ़ और प्यार भरे शब्द कहे","Says kind, appreciative words"],["मेरे साथ पूरा ध्यान देकर समय बिताए","Spends focused time with me"],["कोई सोच-समझकर उपहार दे","Gives a thoughtful gift"],["मेरे काम में हाथ बँटाए","Helps me with my tasks"],["हाथ पकड़े, गले लगाए — अपनापन दिखाए","Holds my hand, hugs — shows affection"]]},
+{id:"aff",t:["रिश्ते में शारीरिक नज़दीकी और अपनापन मेरे लिए बहुत ज़रूरी है","Physical closeness and affection are very important to me"],type:"l",tr:"AFF"},
+{id:"space",t:["शादी के बाद भी मुझे अपना निजी समय और स्पेस चाहिए","Even after marriage I need my own time and space"],type:"l",tr:"SPACE"}]}];
+const SEC=id=>SECS.find(s=>s.id===id);
+const LL_SHORT=[["तारीफ़ के शब्द","Words of affirmation"],["साथ बिताया समय","Quality time"],["उपहार","Gifts"],["मदद के काम","Acts of service"],["स्पर्श व अपनापन","Physical touch"]];
+const K="vm-matches-v3",KC="vm-cfg-v3";
+let CFG={firm:"Your Firm Name",email:"",grievance:"",retention:12,url:"",app:"",token:"",ctoken:""};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem(KC)||"{}"))}catch(e){}
+let REC={};try{REC=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
+let S={screen:"home",person:0,sec:0,tab:0,demo:false,id:null,consent:null,submitted:null,p:[{name:"",dob:"",tob:"",pob:""},{name:"",dob:"",tob:"",pob:""}],ans:[{},{}]};
+function save(){if(!CLIENT)return;try{localStorage.setItem("vm-draft-"+CL.m+"-"+CL.r,JSON.stringify({p:S.p[RI],ans:S.ans[RI],consent:S.consent,submitted:S.submitted}))}catch(e){}}
+const $=s=>document.querySelector(s),app=$("#app");
+const role=i=>L(i===0?["वर (पुरुष)","Groom (male)"]:["वधू (महिला)","Bride (female)"]);
+const nm=i=>S.p[i].name||L(i===0?["वर","Groom"]:["वधू","Bride"]);
+const allQs=SECS.flatMap(s=>s.qs);
+const done=i=>allQs.every(q=>S.ans[i][q.id]!==undefined);
+function go(scr,extra){Object.assign(S,{screen:scr},extra||{});render();window.scrollTo(0,0)}
+function render(){({home,profile,quiz,handoff,result,consent,settings,thanks,msgscreen,newmatch,links})[S.screen]()}
+
+/* ===== स्क्रीन / Screens ===== */
+function quiz(){
+ const s=SECS[S.sec],i=S.person,a=S.ans[i],ends=s.ends||[["असहमत","Disagree"],["सहमत","Agree"]];
+ const step=CLIENT?S.sec+1:i*SECS.length+S.sec+1,tot=CLIENT?SECS.length:SECS.length*2;
+ app.innerHTML=`<div class="card" style="margin-bottom:0"><div style="display:flex;justify-content:space-between;align-items:center"><span class="who">${role(i)}: ${esc(nm(i))}</span><span class="mute">${step}/${tot}</span></div>
+ <div class="bar" style="margin-top:10px"><i style="width:${step/tot*100}%"></i></div></div>
+ <div class="card"><h2>${s.icon} ${L(s.title)}</h2><p class="mute">${L(s.desc)}</p>
+ ${s.qs.map(q=>`<div class="q" id="q-${q.id}"><div class="qt">${L(q.t)}</div>${q.type==="l"?
+ `<div class="lik">${[1,2,3,4,5].map(k=>`<button data-q="${q.id}" data-v="${k}" class="${a[q.id]===k?"on":""}">${k}</button>`).join("")}</div><div class="ends"><span>${L(ends[0])}</span><span>${L(ends[1])}</span></div>`:
+ `<div class="opts">${q.opts.map((o,k)=>`<button data-q="${q.id}" data-v="${k}" class="${a[q.id]===k?"on":""}">${L(o)}</button>`).join("")}</div>`}</div>`).join("")}
+ </div><div class="row"><button class="btn alt" onclick="back()">${L(["पीछे","Back"])}</button><button class="btn" onclick="next()">${S.sec===SECS.length-1?(CLIENT?L(["जमा करें ✔","Submit ✔"]):L(["परिणाम देखें","See result"])):L(["आगे","Next"])}</button></div>`;
+ app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;S.ans[i][q]=+b.dataset.v;save();
+  b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("#q-"+q).classList.remove("miss")})}
+function next(){
+ const miss=SECS[S.sec].qs.filter(q=>S.ans[S.person][q.id]===undefined);
+ if(miss.length){miss.forEach(q=>$("#q-"+q.id).classList.add("miss"));$("#q-"+miss[0].id).scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(S.sec<SECS.length-1)go("quiz",{sec:S.sec+1});else if(CLIENT)submitMine();else go("result",{tab:0})}
+function back(){if(S.sec>0)go("quiz",{sec:S.sec-1});else if(S.person===1&&!CLIENT)go("quiz",{person:0,sec:SECS.length-1});else go("profile")}
+function handoff(){const a=esc(nm(0)),b=esc(nm(1));app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:42px">🤝</div><h2>${L([a+" का भाग पूरा हुआ",a+"'s part is complete"])}</h2>
+ <p class="mute">${L([`अब फ़ोन <b>${b}</b> को दें। बेहतर होगा कि वे अपने उत्तर अकेले, बिना किसी दबाव के भरें और एक-दूसरे के उत्तर पहले न देखें।`,`Now hand the phone to <b>${b}</b>. It's best to answer alone, without pressure, and without seeing each other's answers first.`])}</p>
+ <button class="btn" onclick="go('quiz',{person:1,sec:0})">${b} — ${L(["शुरू करें","Start"])}</button></div>`}
+
+/* ===== स्कोरिंग / Scoring ===== */
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const pct=v=>Math.round((v-1)/4*100);
+function prof(i){
+ const a=S.ans[i],tr={};
+ allQs.filter(q=>q.tr).forEach(q=>{(tr[q.tr]=tr[q.tr]||[]).push(q.rev?6-a[q.id]:a[q.id])});
+ const T={};for(const k in tr)T[k]=pct(avg(tr[k]));
+ T.STAB=100-T.N;T.WELL=Math.round(avg([100-T.SAD,T.TALK,T.SELF]));
+ const hiA=T.ANX>=60,hiV=T.AVO>=60,att=hiA&&hiV?3:hiA?1:hiV?2:0;
+ const pri=SEC("pri").qs.filter(q=>q.pri).map((q,k)=>({q,v:a[q.id],k})).sort((x,y)=>y.v-x.v||x.k-y.k);
+ return {T,att,a,pri,num:numer(S.p[i].dob),age:age(S.p[i].dob),astro:astro(S.p[i].dob,S.p[i].tob)}}
+const ATT=[[["सुरक्षित (Secure)","Secure"],["भरोसा करना और नज़दीकी — दोनों सहज। रिश्ते के लिए सबसे मज़बूत आधार।","Comfortable with trust and closeness. The strongest base for a relationship."]],
+[["चिंतित (Anxious)","Anxious"],["प्यार में असुरक्षा का डर रहता है; नियमित संवाद और आश्वासन से बहुत लाभ होता है।","Fears insecurity in love; benefits greatly from regular communication and reassurance."]],
+[["दूरी-पसंद (Avoidant)","Avoidant"],["स्वतंत्रता प्रिय; भावनाएँ व्यक्त करने में झिझक। स्पेस देना और धीरे-धीरे खुलना सीखें।","Values independence; hesitant to express feelings. Learn to give space and open up gradually."]],
+[["भयभीत-दूरी (Fearful)","Fearful-avoidant"],["नज़दीकी चाहते भी हैं और उससे डरते भी हैं; धैर्य और काउंसलिंग मददगार।","Wants closeness but also fears it; patience and counselling help."]]];
+const TR=[["E",["बहिर्मुखता (मिलनसार)","Extraversion (sociable)"],["मिलनसार, लोगों से ऊर्जा पाने वाले","Sociable, energised by people"],["शांत स्वभाव, कम पर गहरे रिश्ते पसंद","Quiet nature, prefers few but deep relationships"]],
+["A",["सहृदयता (समझौता)","Agreeableness (cooperative)"],["सहयोगी, समझौता करने वाले, भावनाओं की कद्र","Cooperative, willing to compromise, respects feelings"],["स्पष्टवादी, अपनी बात पर दृढ़ — कभी-कभी कठोर लग सकते हैं","Outspoken and firm — can sometimes seem harsh"]],
+["C",["अनुशासन (ज़िम्मेदारी)","Conscientiousness (responsible)"],["योजनाबद्ध, अनुशासित, ज़िम्मेदार","Organised, disciplined, responsible"],["लचीले, सहज — पर योजना व समय-पालन में ढील","Flexible, easy-going — but loose on planning and punctuality"]],
+["STAB",["भावनात्मक स्थिरता","Emotional stability"],["दबाव में शांत और संतुलित","Calm and balanced under pressure"],["भावुक, जल्दी चिंतित — सहारा व आश्वासन ज़रूरी","Sensitive, worries easily — needs support and reassurance"]],
+["O",["नए अनुभवों के प्रति खुलापन","Openness to experience"],["जिज्ञासु, बदलाव व नए विचारों के लिए खुले","Curious, open to change and new ideas"],["परंपरा और स्थिरता पसंद","Prefers tradition and stability"]]];
+const UP={par:[["अनुशासन की आदत अच्छी है; पर आलोचना के प्रति संवेदनशीलता और रिश्ते में नियंत्रण/पदानुक्रम की अपेक्षा आ सकती है।","Good habit of discipline; but may be sensitive to criticism and expect control or hierarchy in the relationship."],["स्वस्थ आत्म-सम्मान और सीमाएँ तय करने की क्षमता की संभावना अधिक।","Likely to have healthy self-esteem and the ability to set boundaries."],["स्वतंत्र और खुले विचार; पर ज़िम्मेदारियाँ और नियम बाँटने में तालमेल बनाना होगा।","Independent and open-minded; will need to align on sharing responsibilities and rules."],["आत्मनिर्भर; पर अपनी भावनात्मक ज़रूरतें कहने में कठिनाई हो सकती है।","Self-reliant; but may find it hard to voice emotional needs."]],
+pc:[["झगड़े शांति से सुलझाने का अच्छा उदाहरण देखा है।","Saw a good example of resolving conflict calmly."],["ऊँची आवाज़ वाले झगड़े देखे हैं — तनाव में यही पैटर्न दोहराने से सावधान रहें।","Saw loud fights at home — watch out for repeating this pattern under stress."],["चुप्पी और मनमुटाव देखा है — 'साइलेंट ट्रीटमेंट' की आदत पर ध्यान दें।","Saw silence and resentment — watch for the 'silent treatment' habit."],["झगड़े छिपाए जाते थे — असहमति को सामान्य मानना और खुलकर कहना सीखना होगा।","Conflict was hidden — will need to learn that disagreement is normal and to speak openly."]],
+emo:[["भावनाएँ खुलकर कहने का माहौल मिला — रिश्ते में यह बड़ी ताक़त है।","Grew up expressing feelings openly — a big strength in a relationship."],["भावनाएँ कुछ हद तक व्यक्त होती थीं।","Feelings were expressed to some extent."],["भावनाएँ शब्दों में कहना अभ्यास से आएगा; साथी को धैर्य रखना होगा।","Putting feelings into words will come with practice; the partner will need patience."]],
+sib:[["इकलौती संतान — आत्मनिर्भर, पर चीज़ें बाँटने और समझौते में समय लग सकता है।","Only child — self-reliant, but sharing and compromise may take time."],["सबसे बड़े — ज़िम्मेदार और देखभाल करने वाले; कभी-कभी नियंत्रण की प्रवृत्ति।","Eldest — responsible and caring; sometimes a tendency to control."],["बीच के — अच्छे मध्यस्थ और समझौता करने वाले।","Middle child — a good mediator and compromiser."],["सबसे छोटे — सहज, मिलनसार; ज़िम्मेदारी बाँटने पर ध्यान दें।","Youngest — easy-going and sociable; pay attention to sharing responsibility."]]};
+const CS=[[90,85,50,45],[85,90,60,50],[50,60,45,30],[45,50,30,25]];
+function sim(q,x,y){if(x===y)return 1;if(q.flex!==undefined&&(x===q.flex||y===q.flex))return .7;
+ if(q.near&&q.near.some(p=>p.includes(x)&&p.includes(y)))return .6;if(q.ord)return Math.max(0,1-Math.abs(x-y)/(q.opts.length-1));return .3}
+const close=(a,b)=>100-Math.abs(a-b);
+function compat(){
+ const P=[prof(0),prof(1)],A=P.map(p=>p.a),flags=[],talk=[],good=[],n0=esc(nm(0)),n1=esc(nm(1));
+ const simSet=(qs,track)=>avg(qs.map(q=>{const v=sim(q,A[0][q.id],A[1][q.id]);
+   if(track){if(v<.7)(q.crit&&v<.5?flags:talk).push({q});else if(v===1&&q.crit)good.push(L([`“${L(q.t).replace("?","")}” — दोनों की सोच एक जैसी है।`,`“${L(q.t).replace("?","")}” — you both think alike.`]))}return v}))*100;
+ const val=simSet(SEC("val").qs,1);
+ const pq=SEC("pri").qs.filter(q=>q.pri);
+ const prSim=avg(pq.map(q=>1-Math.abs(A[0][q.id]-A[1][q.id])/4))*100;
+ const pri=prSim*.7+simSet(SEC("pri").qs.filter(q=>q.g),1)*.3;
+ pq.forEach(q=>{if(Math.abs(A[0][q.id]-A[1][q.id])>=3)talk.push({pr:q})});
+ const top=P.map(p=>p.pri.slice(0,3).map(x=>x.q.id)),shared=top[0].filter(x=>top[1].includes(x));
+ if(shared.length){const s=shared.map(id=>L(pq.find(q=>q.id===id).pri)).join(", ");good.push(L([`दोनों की शीर्ष प्राथमिकताओं में समान: <b>${s}</b>`,`Shared top priorities: <b>${s}</b>`]))}
+ const per=avg(["A","C","O","E"].map(k=>close(P[0].T[k],P[1].T[k])))*.6+avg([P[0].T.STAB,P[1].T.STAB,P[0].T.A,P[1].T.A])*.4;
+ const at=[P[0].att,P[1].att].sort().join();
+ const att={"0,0":100,"0,1":78,"0,2":75,"0,3":65,"1,1":55,"1,2":35,"1,3":40,"2,2":50,"2,3":35,"3,3":30}[at];
+ if(at==="1,2")flags.push({txt:L(["एक साथी को ज़्यादा नज़दीकी/आश्वासन चाहिए और दूसरे को ज़्यादा स्पेस — यह 'पीछा करना-दूर भागना' चक्र बना सकता है। इसे पहचानकर पहले से बात करें।","One partner needs more closeness/reassurance and the other more space — this can create a 'pursue-withdraw' cycle. Recognise it and talk about it early."])});
+ if(at==="0,0")good.push(L(["दोनों की लगाव शैली सुरक्षित है — भरोसे का मज़बूत आधार।","Both have a secure attachment style — a strong base of trust."]));
+ const c1=A[0].cs,c2=A[1].cs,com=CS[c1][c2]*.55+avg([P[0].T.ACC,P[1].T.ACC,P[0].T.LIS,P[1].T.LIS,P[0].T.REP,P[1].T.REP])*.45;
+ if(c1===3&&c2===3)flags.push({txt:L(["दोनों गुस्से में तेज़ बोलते हैं — झगड़े जल्दी बढ़ सकते हैं। 'टाइम-आउट' का नियम पहले से तय करें।","Both raise their voice in anger — fights can escalate fast. Agree on a 'time-out' rule in advance."])});
+ else if((c1===2&&c2===3)||(c1===3&&c2===2))flags.push({txt:L(["एक गुस्से में तेज़ बोलता है और दूसरा चुप हो जाता है — असहमति अनसुलझी रह सकती है।","One shouts in anger while the other goes silent — disagreements may stay unresolved."])});
+ if(c1<2&&c2<2)good.push(L(["दोनों झगड़े बातचीत से सुलझाना पसंद करते हैं।","Both prefer to resolve conflict by talking."]));
+ const mon=simSet(SEC("mon").qs,1);
+ let lik=simSet(SEC("like").qs.filter(q=>q.h),1);
+ const disQ=SEC("like").qs.find(q=>q.id==="dis"),hits=[];
+ [[0,1],[1,0]].forEach(([i,j])=>{if(dislikeHit(A[i].dis,P[j])){const a=esc(nm(i)),b=esc(nm(j)),d=L(disQ.opts[A[i].dis]);
+  hits.push(L([`${a} को <b>${d}</b> सबसे ज़्यादा बुरा लगता है — और ${b} के उत्तरों में यह आदत दिखती है।`,`${a} dislikes <b>${d}</b> the most — and ${b}'s answers show this habit.`]))}});
+ hits.forEach(h=>flags.push({txt:h}));lik=Math.max(0,lik-hits.length*12);
+ const bgS=simSet(SEC("bg").qs.filter(q=>q.b));
+ const upS=avg([P[0].T.WARM,P[1].T.WARM])*.5+(A[0].par===A[1].par?100:(A[0].par===1||A[1].par===1)?70:55)*.25+(A[0].dec===A[1].dec?100:(A[0].dec===2||A[1].dec===2)?70:50)*.25;
+ const up=bgS*.5+upS*.5;
+ if(Math.abs(A[0].edu-A[1].edu)>=2)talk.push({txt:L(["शिक्षा के स्तर में बड़ा अंतर है — करियर की अपेक्षाओं और बौद्धिक रुचियों पर बात करें।","There is a big gap in education level — talk about career expectations and intellectual interests."])});
+ if(Math.abs(A[0].econ-A[1].econ)>=2)talk.push({txt:L(["परिवारों की आर्थिक स्थिति में अंतर है — रहन-सहन और ख़र्च की अपेक्षाएँ पहले स्पष्ट करें।","The families' financial situations differ — clarify lifestyle and spending expectations early."])});
+ const mind=avg([P[0].T.WELL,P[1].T.WELL])*.6+(100-avg([P[0].T.JEAL,P[1].T.JEAL]))*.2+(100-avg([P[0].T.ANG,P[1].T.ANG]))*.2;
+ if(P[0].T.JEAL>=75||P[1].T.JEAL>=75)talk.push({txt:L(["जलन/असुरक्षा का स्तर ऊँचा है — दोस्ती, सोशल मीडिया और भरोसे की सीमाएँ मिलकर तय करें।","Jealousy/insecurity is high — agree together on boundaries around friendships, social media and trust."])});
+ if(P[0].T.HELP<=25&&P[1].T.HELP<=25)talk.push({txt:L(["दोनों मदद या काउंसलिंग लेने में झिझकते हैं — मुश्किल समय में किससे बात करेंगे, यह तय कर लें।","Both hesitate to seek help or counselling — decide who you will turn to in difficult times."])});
+ const love=(A[0].ll===A[1].ll?100:70)*.4+close(P[0].T.AFF,P[1].T.AFF)*.3+close(P[0].T.SPACE,P[1].T.SPACE)*.3;
+ if(Math.abs(P[0].T.AFF-P[1].T.AFF)>=50)talk.push({txt:L(["नज़दीकी और अपनेपन की ज़रूरत में अंतर है — एक-दूसरे की अपेक्षाएँ खुलकर समझें।","Your needs for closeness and affection differ — understand each other's expectations openly."])});
+ const D=[[["मूल्य व जीवनशैली","Values & lifestyle"],val,16],[["जीवन की प्राथमिकताएँ","Life priorities"],pri,12],[["व्यक्तित्व","Personality"],per,14],[["संवाद व झगड़ा","Communication & conflict"],com,12],[["लगाव शैली","Attachment style"],att,10],[["पसंद-नापसंद व आदतें","Likes, dislikes & habits"],lik,10],[["पैसा","Money"],mon,8],[["पृष्ठभूमि व परवरिश","Background & upbringing"],up,8],[["मानसिक स्वास्थ्य","Mental health"],mind,6],[["प्रेम व अपनापन","Love & affection"],love,4]];
+ const psych=Math.round(D.reduce((s,d)=>s+d[1]*d[2],0)/100);
+ const guna=gunaMilan(P[0].astro,P[1].astro);
+ const final=Math.round(psych*.8+guna.total/36*100*.2);
+ return {P,D,psych,guna,final,flags,talk,good}}
+function dislikeHit(d,p){const a=p.a;return [false,p.T.C<=35,a.smoke>=1,a.phone===0,a.clean===2,a.spend===2,a.cs===3||p.T.ANG>=75,a.prole===0][d]}
+
+/* ===== ज्योतिष / Astrology ===== */
+const RASHI={hi:["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"],en:["Mesha (Aries)","Vrishabha (Taurus)","Mithuna (Gemini)","Karka (Cancer)","Simha (Leo)","Kanya (Virgo)","Tula (Libra)","Vrishchika (Scorpio)","Dhanu (Sagittarius)","Makara (Capricorn)","Kumbha (Aquarius)","Meena (Pisces)"]};
+const NAK={hi:["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाति","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वा भाद्रपद","उत्तरा भाद्रपद","रेवती"],en:["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"]};
+const ls=o=>o[LANG];
+const rad=Math.PI/180,nrm=x=>((x%360)+360)%360,sn=x=>Math.sin(x*rad),cs=x=>Math.cos(x*rad);
+function astro(dob,tob){
+ if(!dob)return null;const [y,m,D]=dob.split("-").map(Number),[hh,mm]=(tob||"12:00").split(":").map(Number);
+ const ut=hh+mm/60-5.5;
+ const d=367*y-Math.floor(7*(y+Math.floor((m+9)/12))/4)+Math.floor(275*m/9)+D-730530+ut/24;
+ const N=nrm(125.1228-0.0529538083*d),i=5.1454,w=nrm(318.0634+0.1643573223*d),e=0.0549,Mm=nrm(115.3654+13.0649929509*d);
+ const ws=282.9404+4.70935e-5*d,Ms=nrm(356.047+0.9856002585*d),Ls=nrm(ws+Ms);
+ let E=Mm+(180/Math.PI)*e*sn(Mm)*(1+e*cs(Mm));for(let k=0;k<5;k++)E=E-(E-(180/Math.PI)*e*sn(E)-Mm)/(1-e*cs(E));
+ const xv=cs(E)-e,yv=Math.sqrt(1-e*e)*sn(E),v=Math.atan2(yv,xv)/rad,r=Math.hypot(xv,yv);
+ const xh=r*(cs(N)*cs(v+w)-sn(N)*sn(v+w)*cs(i)),yh=r*(sn(N)*cs(v+w)+cs(N)*sn(v+w)*cs(i));
+ let lon=Math.atan2(yh,xh)/rad;const Lm=nrm(N+w+Mm),Dd=Lm-Ls,F=Lm-N;
+ lon+=-1.274*sn(Mm-2*Dd)+0.658*sn(2*Dd)-0.186*sn(Ms)-0.059*sn(2*Mm-2*Dd)-0.057*sn(Mm-2*Dd+Ms)+0.053*sn(Mm+2*Dd)+0.046*sn(2*Dd-Ms)+0.041*sn(Mm-Ms)-0.035*sn(Dd)-0.031*sn(Mm+Ms)-0.015*sn(2*F-2*Dd)+0.011*sn(Mm-4*Dd);
+ const ayan=23.8528+0.013969*d/365.25,moon=nrm(lon-ayan),sun=nrm(Ls+1.915*sn(Ms)+0.02*sn(2*Ms)-ayan);
+ const nak=Math.floor(moon/(360/27));
+ return {moon,rashi:Math.floor(moon/30),deg:moon%30,nak,pada:Math.floor((moon%(360/27))/(360/108))+1,sunR:Math.floor(sun/30),
+  edge:!tob&&(Math.min(moon%(360/27),360/27-moon%(360/27))<7),guess:!tob}}
+const VARNA=[3,2,1,4,3,2,1,4,3,2,1,4],VN={hi:["","शूद्र","वैश्य","क्षत्रिय","ब्राह्मण"],en:["","Shudra","Vaishya","Kshatriya","Brahmin"]};
+function vashya(r,dg){return [0,0,1,2,3,1,1,4,dg<15?1:0,dg<15?0:2,1,2][r]}
+const VS=[[2,1,1,0,1],[1,2,.5,0,1],[1,.5,2,1,1],[0,0,1,2,0],[1,1,1,0,2]],VSN={hi:["चतुष्पद","मानव","जलचर","वनचर","कीट"],en:["Chatushpad","Manav","Jalchar","Vanchar","Keet"]};
+const LORD=[2,5,3,1,0,3,5,2,4,6,6,4],PLN={hi:["सूर्य","चंद्र","मंगल","बुध","गुरु","शुक्र","शनि"],en:["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"]};
+const REL=[[2,2,2,1,2,0,0],[2,2,1,2,1,1,1],[2,2,2,0,2,1,1],[2,0,1,2,1,2,1],[2,2,2,0,2,0,1],[0,0,1,2,1,2,2],[0,0,0,2,1,2,2]];
+const YONI=[0,1,2,3,3,4,5,2,5,6,6,7,8,9,8,9,10,10,4,11,12,11,13,0,13,7,1],YN={hi:["अश्व","गज","मेष","सर्प","श्वान","मार्जार","मूषक","गौ","महिष","व्याघ्र","मृग","वानर","नकुल","सिंह"],en:["Horse","Elephant","Sheep","Serpent","Dog","Cat","Rat","Cow","Buffalo","Tiger","Deer","Monkey","Mongoose","Lion"]};
+const YENEMY=[[0,8],[1,13],[2,11],[3,12],[4,10],[5,6],[7,9]];
+const GANA=[0,1,2,1,0,1,0,0,2,2,1,1,0,2,0,2,0,2,2,1,1,0,2,2,1,1,0],GN={hi:["देव","मनुष्य","राक्षस"],en:["Deva","Manushya","Rakshasa"]},GS=[[6,6,1],[5,6,0],[1,0,6]];
+const NADI=i=>[0,1,2,2,1,0][i%6],NN={hi:["आदि","मध्य","अंत्य"],en:["Adi","Madhya","Antya"]};
+function gunaMilan(g,b){
+ const k=[];
+ k.push([["वर्ण","Varna"],1,VARNA[g.rashi]>=VARNA[b.rashi]?1:0,`${ls(VN)[VARNA[g.rashi]]} / ${ls(VN)[VARNA[b.rashi]]}`]);
+ const vg=vashya(g.rashi,g.deg),vb=vashya(b.rashi,b.deg);k.push([["वश्य","Vashya"],2,VS[vg][vb],`${ls(VSN)[vg]} / ${ls(VSN)[vb]}`]);
+ const tb=t=>[3,5,7].includes(t%9===0?9:t%9);const n1=((g.nak-b.nak+27)%27)+1,n2=((b.nak-g.nak+27)%27)+1;
+ k.push([["तारा","Tara"],3,(tb(n1)?0:1.5)+(tb(n2)?0:1.5),`${n1} / ${n2}`]);
+ const yg=YONI[g.nak],yb=YONI[b.nak];k.push([["योनि","Yoni"],4,yg===yb?4:YENEMY.some(p=>p.includes(yg)&&p.includes(yb))?0:2,`${ls(YN)[yg]} / ${ls(YN)[yb]}`]);
+ const lg=LORD[g.rashi],lb=LORD[b.rashi],ra=REL[lg][lb],rb=REL[lb][lg],key=[ra,rb].sort().join();
+ k.push([["ग्रह मैत्री","Graha Maitri"],5,lg===lb?5:{"2,2":5,"1,2":4,"1,1":3,"0,2":1,"0,1":.5,"0,0":0}[key],`${ls(PLN)[lg]} / ${ls(PLN)[lb]}`]);
+ k.push([["गण","Gana"],6,GS[GANA[g.nak]][GANA[b.nak]],`${ls(GN)[GANA[g.nak]]} / ${ls(GN)[GANA[b.nak]]}`]);
+ const bh=((g.rashi-b.rashi+12)%12)+1,bad=[2,12,6,8,5,9].includes(bh);k.push([["भकूट","Bhakoot"],7,bad?0:7,`${ls(RASHI)[g.rashi]} / ${ls(RASHI)[b.rashi]}`]);
+ const nd=NADI(g.nak)===NADI(b.nak);k.push([["नाड़ी","Nadi"],8,nd?0:8,`${ls(NN)[NADI(g.nak)]} / ${ls(NN)[NADI(b.nak)]}`]);
+ const total=k.reduce((s,x)=>s+x[2],0);
+ return {k,total,nadi:nd,bhakoot:bad}}
+function gunaVerdict(t){return t>=33?[["उत्तम","Excellent"],"t-ok"]:t>=25?[["बहुत अच्छा","Very good"],"t-ok"]:t>=18?[["मध्यम / स्वीकार्य","Average / acceptable"],"t-warn"]:[["कम (18 से नीचे)","Low (below 18)"],"t-bad"]}
+const red=n=>{while(n>9)n=String(n).split("").reduce((a,b)=>a+ +b,0);return n};
+const PL={hi:[,"सूर्य","चंद्र","गुरु","राहु","बुध","शुक्र","केतु","शनि","मंगल"],en:[,"Sun","Moon","Jupiter","Rahu","Mercury","Venus","Ketu","Saturn","Mars"]};
+const NT={hi:[,"नेतृत्व, आत्मविश्वास, स्वाभिमान","भावुक, कोमल, सहयोगी","ज्ञानी, अनुशासित, मार्गदर्शक","अलग सोच, मेहनती, व्यावहारिक","चतुर, संवाद-कुशल, परिवर्तन-प्रिय","प्रेमपूर्ण, सौंदर्य-प्रिय, पारिवारिक","आध्यात्मिक, विचारशील, एकांत-प्रिय","धैर्यवान, कर्मठ, गंभीर","ऊर्जावान, साहसी, जोशीले"],
+en:[,"Leadership, confidence, self-respect","Emotional, gentle, cooperative","Wise, disciplined, a guide","Unconventional, hardworking, practical","Clever, good communicator, likes change","Loving, aesthetic, family-oriented","Spiritual, thoughtful, likes solitude","Patient, hardworking, serious","Energetic, brave, passionate"]};
+function numer(d){if(!d)return null;const [y,m,dd]=d.split("-");return {m:red(+dd),b:red((y+m+dd).split("").reduce((a,c)=>a+ +c,0))}}
+function age(d){const b=new Date(d),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+
+/* ===== परिणाम / Results ===== */
+const band=v=>v>=75?"t-ok":v>=55?"t-warn":"t-bad";
+const barRow=(l,v,sub)=>`<div class="dim"><div class="h"><span>${l}</span><span class="tag ${band(v)}">${Math.round(v)}</span></div><div class="bar"><i style="width:${v}%"></i></div>${sub?`<div class="mute" style="margin-top:3px">${sub}</div>`:""}</div>`;
+function ring(v){const r=52,c=2*Math.PI*r;return `<svg class="ring" width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--pri)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 70 70)"/><text x="70" y="78" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">${v}%</text></svg>`}
+function verdict(t){return t>=80?[["उत्कृष्ट अनुकूलता","Excellent compatibility"],"t-ok",["दोनों की सोच और स्वभाव में अच्छा तालमेल है। चर्चा के बिंदुओं पर बात करके रिश्ता और मज़बूत करें।","Your thinking and nature match well. Talk through the discussion points to make the bond even stronger."]]:
+ t>=65?[["अच्छी अनुकूलता","Good compatibility"],"t-ok",["मज़बूत आधार है; कुछ बातों पर खुलकर चर्चा ज़रूरी है।","A strong foundation; a few things need an open discussion."]]:
+ t>=50?[["मध्यम अनुकूलता","Moderate compatibility"],"t-warn",["कई अहम अंतर हैं — गंभीर बातचीत और विवाह-पूर्व काउंसलिंग उपयोगी रहेगी।","Several important differences — serious conversation and pre-marital counselling will help."]]:
+ [["कम अनुकूलता","Low compatibility"],"t-bad",["बड़े अंतर दिख रहे हैं। निर्णय से पहले विवाह-पूर्व काउंसलिंग ज़रूर लें।","Major differences are showing. Do take pre-marital counselling before deciding."]]}
+function result(){
+ if(!(done(0)&&done(1))){go("home");return}
+ const R=compat();
+ app.innerHTML=`<div class="tabs">${[L(["💑 अनुकूलता","💑 Compatibility"]),nm(0),nm(1)].map((t,k)=>`<button class="${S.tab===k?"on":""}" onclick="S.tab=${k};render();scrollTo(0,0)">${esc(t)}</button>`).join("")}</div>`+
+ (S.tab===0?compatView(R):personView(S.tab-1,R.P[S.tab-1]))+
+ `<div class="row"><button class="btn" onclick="exportPDF()">📕 PDF</button><button class="btn alt" onclick="exportWord()">📘 Word</button></div><div class="row"><button class="btn alt" onclick="copySum()" id="cpy">${L(["सारांश कॉपी करें","Copy summary"])}</button><button class="btn alt" onclick="go('home')">🏠 ${L(["होम","Home"])}</button></div>`}
+function compatView(R){
+ const [v,cl,tx]=verdict(R.final),A=R.P.map(p=>p.a),G=R.guna,[gv,gc]=gunaVerdict(G.total),gap=R.P[0].age-R.P[1].age,n0=esc(nm(0)),n1=esc(nm(1));
+ const qrow=x=>x.txt?`<li>${x.txt}</li>`:x.pr?`<li>${L([`<b>${L(x.pr.pri)}</b> की अहमियत में बड़ा अंतर`,`Big difference in how much <b>${L(x.pr.pri)}</b> matters`])}<div class="pair"><div>${n0}: ${A[0][x.pr.id]}/5</div><div>${n1}: ${A[1][x.pr.id]}/5</div></div></li>`:
+  `<li><b>${L(x.q.t)}</b><div class="pair"><div>${n0}: ${L(x.q.opts[A[0][x.q.id]])}</div><div>${n1}: ${L(x.q.opts[A[1][x.q.id]])}</div></div></li>`;
+ const a0=R.P[0].astro,a1=R.P[1].astro,rs=L(["राशि","rashi"]),nk=L(["नक्षत्र","nakshatra"]);
+ return `<div class="card" style="text-align:center">${S.demo?`<span class="sample">${L(["डेमो डेटा","DEMO DATA"])}</span>`:""}
+ <div class="mute">${n0} ❤ ${n1} · ${L(["समग्र परिणाम","Overall result"])}</div>${ring(R.final)}<span class="tag ${cl}">${L(v)}</span><p class="mute">${L(tx)}</p>
+ <div class="split"><div><span class="mute">${L(["मनोवैज्ञानिक अनुकूलता","Psychological compatibility"])}</span><b>${R.psych}%</b><span class="mute">${L(["80% भार","80% weight"])}</span></div><div><span class="mute">${L(["गुण मिलान","Guna milan"])}</span><b>${G.total}/36</b><span class="mute">${L(["20% भार","20% weight"])}</span></div></div></div>
+ <div class="card"><h2>${L(["आयाम-वार स्कोर","Score by area"])}</h2>${R.D.map(d=>barRow(`${L(d[0])} <span class="mute" style="font-weight:400">(${d[2]}%)</span>`,d[1])).join("")}</div>
+ ${R.flags.length?`<div class="card"><h2>⚠️ ${L(["गंभीर चर्चा ज़रूरी","Needs serious discussion"])}</h2><ul class="pts">${R.flags.map(qrow).join("")}</ul></div>`:""}
+ ${R.talk.length?`<div class="card"><h2>💬 ${L(["इन बातों पर बात करें","Talk about these"])}</h2><ul class="pts">${R.talk.map(qrow).join("")}</ul></div>`:""}
+ <div class="card"><h2>🌟 ${L(["ताक़तें","Strengths"])}</h2><ul class="pts">${R.good.map(g=>`<li>${g}</li>`).join("")}
+ <li>${L([`${n0} को <b>${L(LL_SHORT[A[0].ll])}</b> से और ${n1} को <b>${L(LL_SHORT[A[1].ll])}</b> से सबसे ज़्यादा प्यार महसूस होता है — एक-दूसरे की भाषा में प्यार जताएँ।`,`${n0} feels most loved through <b>${L(LL_SHORT[A[0].ll])}</b> and ${n1} through <b>${L(LL_SHORT[A[1].ll])}</b> — show love in each other's language.`])}</li></ul></div>
+ <div class="card"><h2>🧭 ${L(["प्राथमिकताओं की तुलना","Priorities compared"])}</h2><div class="pair">${R.P.map((p,i)=>`<div><b>${esc(nm(i))}</b><br>${p.pri.slice(0,3).map((x,k)=>`${k+1}. ${L(x.q.pri)}`).join("<br>")}</div>`).join("")}</div></div>
+ <div class="card"><h2>🪔 ${L(["अष्टकूट गुण मिलान","Ashtakoot Guna Milan"])}</h2>
+ <div class="pair"><div>${n0}: ${ls(RASHI)[a0.rashi]} ${rs}, ${ls(NAK)[a0.nak]} ${nk}</div><div>${n1}: ${ls(RASHI)[a1.rashi]} ${rs}, ${ls(NAK)[a1.nak]} ${nk}</div></div>
+ <table class="k" style="margin-top:10px"><tr><th>${L(["कूट","Koot"])}</th><th>${L(["वर / वधू","Groom / Bride"])}</th><th>${L(["अंक","Points"])}</th></tr>${G.k.map(x=>`<tr><td>${L(x[0])}</td><td class="mute">${x[3]}</td><td>${x[2]}/${x[1]}</td></tr>`).join("")}
+ <tr><th>${L(["कुल","Total"])}</th><th></th><th>${G.total}/36</th></tr></table>
+ <p style="margin-top:10px"><span class="tag ${gc}">${L(gv)}</span></p>
+ <ul class="pts">${G.nadi?`<li>${L(["<b>नाड़ी दोष</b> — दोनों की नाड़ी एक है। परंपरा में इसे गंभीर माना जाता है; कई मामलों में परिहार भी बताए जाते हैं।","<b>Nadi dosha</b> — both have the same nadi. Tradition treats this as serious, though remedies are prescribed in many cases."])}</li>`:""}
+ ${G.bhakoot?`<li>${L(["<b>भकूट दोष</b> — राशियों का आपसी स्थान अशुभ माना जाता है; राशि-स्वामी मित्र हों तो परिहार माना जाता है।","<b>Bhakoot dosha</b> — the relative position of the rashis is considered inauspicious; it is considered cancelled if the rashi lords are friends."])}</li>`:""}
+ ${a0.guess||a1.guess?`<li>${L(["जन्म समय नहीं दिया गया, इसलिए दोपहर 12:00 मानी गई — ","Birth time not given, so 12:00 noon was assumed — "])}${a0.edge||a1.edge?L(["नक्षत्र बदल सकता है, परिणाम अनिश्चित है।","the nakshatra may differ, so the result is uncertain."]):L(["नक्षत्र बदलने की संभावना कम है।","the nakshatra is unlikely to change."])}</li>`:""}</ul>
+ <p class="note">${L(["गणना सरलीकृत खगोलीय सूत्र (लाहिड़ी अयनांश, IST) से की गई है; योनि व वश्य की तालिकाएँ भी सरलीकृत हैं। मांगलिक दोष के लिए लग्न व जन्म स्थान चाहिए — अंतिम निर्णय से पहले किसी योग्य ज्योतिषी से कुंडली मिलान ज़रूर करवाएँ। ज्योतिष पारंपरिक मान्यता है, वैज्ञानिक रूप से प्रमाणित नहीं।","Calculated with a simplified astronomical formula (Lahiri ayanamsa, IST); the Yoni and Vashya tables are also simplified. Manglik dosha needs the lagna and birthplace — get the kundli matched by a qualified astrologer before a final decision. Astrology is a traditional belief, not scientifically proven."])}</p></div>
+ <div class="card"><h2>📅 ${L(["आयु","Age"])}</h2><p>${n0} ${R.P[0].age} · ${n1} ${R.P[1].age} ${L(["वर्ष","years"])} (${L(["अंतर","gap"])} ${Math.abs(gap)})</p>
+ ${R.P[0].age<21||R.P[1].age<18?`<p><span class="tag t-bad">${L(["कानूनी विवाह आयु: पुरुष 21 वर्ष, महिला 18 वर्ष","Legal marriage age: men 21, women 18"])}</span></p>`:""}
+ ${Math.abs(gap)>10?`<p class="mute">${L(["आयु का अंतर अधिक है — जीवन के चरण और अपेक्षाओं पर बात करें।","The age gap is large — talk about life stages and expectations."])}</p>`:""}</div>
+ <p class="note">${L(["यह परिणाम उत्तरों पर आधारित एक संकेत है, कोई निदान या अंतिम फ़ैसला नहीं। गंभीर अंतर दिखें तो किसी योग्य विवाह/रिलेशनशिप काउंसलर से मिलें।","This result is an indication based on the answers, not a diagnosis or final verdict. If serious differences show up, meet a qualified marriage / relationship counsellor."])}</p>`}
+function personView(i,P){
+ const a=P.a,T=P.T,as=P.astro,lvl=v=>L(v>=65?["उच्च","High"]:v<=35?["कम","Low"]:["मध्यम","Medium"]),opt=(s,id)=>L(SEC(s).qs.find(q=>q.id===id).opts[a[id]]);
+ const list=(s,f)=>SEC(s).qs.filter(f||(()=>1)).map(q=>`<li><span class="mute">${L(q.t)}</span><br>${L(q.opts[a[q.id]])}</li>`).join("");
+ return `<div class="card">${S.demo?`<span class="sample">${L(["डेमो डेटा","DEMO DATA"])}</span><br>`:""}<span class="who">${role(i)}</span><h2 style="margin-top:6px">${esc(nm(i))}</h2>
+ <p class="mute">${L(["आयु","Age"])} ${P.age} · ${opt("bg","edu")} · ${opt("bg","job")}${S.p[i].pob?" · "+esc(S.p[i].pob):""}</p></div>
+ <div class="card"><h2>🎓 ${L(["पृष्ठभूमि","Background"])}</h2><ul class="pts"><li>${L(["बचपन","Grew up in"])}: ${opt("bg","place")}, ${L(["परिवार","family"])}: ${opt("bg","econ")}</li><li>${opt("up","fam")} · ${opt("bg","sib")}</li><li>${L(UP.sib[a.sib])}</li></ul></div>
+ <div class="card"><h2>🏡 ${L(["परवरिश का प्रभाव","Impact of upbringing"])}</h2><p class="mute">${L(["परवरिश","Parenting"])}: ${opt("up","par")} · ${L(["फ़ैसले","Decisions"])}: ${opt("up","dec")}</p>
+ <ul class="pts"><li>${L(UP.par[a.par])}</li><li>${L(UP.pc[a.pc])}</li><li>${L(UP.emo[a.emo])}</li>
+ ${T.WARM<=25?`<li>${L(["बचपन में भावनात्मक सुरक्षा कम मिली — यह वयस्क रिश्तों में असुरक्षा के रूप में दिख सकता है; इसे पहचानना ही पहला कदम है।","Received little emotional security in childhood — this can show up as insecurity in adult relationships; recognising it is the first step."])}</li>`:""}
+ ${T.PRES>=75?`<li>${L(["पढ़ाई/करियर का भारी दबाव रहा — उपलब्धि को आत्म-मूल्य से जोड़ने की प्रवृत्ति हो सकती है।","Faced heavy study/career pressure — may tend to tie self-worth to achievement."])}</li>`:""}</ul></div>
+ <div class="card"><h2>🧠 ${L(["व्यक्तित्व","Personality"])}</h2>${TR.map(([k,l,hi,lo])=>barRow(`${L(l)} · <span class="mute" style="font-weight:400">${lvl(T[k])}</span>`,T[k],T[k]>=65?L(hi):T[k]<=35?L(lo):L(["स्थिति के अनुसार संतुलित व्यवहार","Balanced, depending on the situation"]))).join("")}</div>
+ <div class="card"><h2>🌿 ${L(["मानसिक स्वास्थ्य","Mental health"])}</h2>${barRow(L(["भावनात्मक भलाई","Emotional wellbeing"]),T.WELL)}${barRow(L(["मदद माँगने का खुलापन","Openness to seeking help"]),T.HELP)}${barRow(L(["जलन से मुक्ति","Freedom from jealousy"]),100-T.JEAL)}${barRow(L(["गुस्से पर नियंत्रण","Anger control"]),100-T.ANG)}
+ ${T.SAD>=75?`<p class="note">${L(["पिछले कुछ महीनों में उदासी या थकान ज़्यादा रही है। अगर यह लंबे समय से है, तो किसी भरोसेमंद व्यक्ति या काउंसलर से बात करना अच्छा रहेगा — यह शादी की तैयारी का भी हिस्सा है।","Sadness or tiredness has been high in recent months. If it has lasted a while, talking to someone you trust or a counsellor would help — that is part of preparing for marriage too."])}</p>`:""}</div>
+ <div class="card"><h2>💞 ${L(["लगाव शैली","Attachment style"])}</h2><span class="tag ${P.att===0?"t-ok":"t-warn"}">${L(ATT[P.att][0])}</span><p>${L(ATT[P.att][1])}</p>${barRow(L(["असुरक्षा / चिंता","Insecurity / anxiety"]),T.ANX)}${barRow(L(["दूरी / स्वतंत्रता","Distance / independence"]),T.AVO)}</div>
+ <div class="card"><h2>🗣️ ${L(["संवाद","Communication"])}</h2><p>${opt("com","cs")}</p>${barRow(L(["गलती मानना","Admitting mistakes"]),T.ACC)}${barRow(L(["ध्यान से सुनना","Listening carefully"]),T.LIS)}${barRow(L(["सुलह की पहल","Making up first"]),T.REP)}</div>
+ <div class="card"><h2>🧭 ${L(["जीवन की प्राथमिकताएँ","Life priorities"])}</h2>${P.pri.map(x=>barRow(L(x.q.pri),pct(x.v))).join("")}
+ <p>${L(["लक्ष्य (5 साल)","Goal (5 years)"])}: <b>${opt("pri","goal")}</b><br>${L(["टकराव में","If they clash"])}: <b>${opt("pri","cvf")}</b></p></div>
+ <div class="card"><h2>🎯 ${L(["मूल्य व पैसा","Values & money"])}</h2><ul class="pts">${list("val")}${list("mon")}</ul></div>
+ <div class="card"><h2>🎨 ${L(["पसंद-नापसंद","Likes & dislikes"])}</h2><ul class="pts">${list("like",q=>q.h)}<li><span class="mute">${L(["सबसे ज़्यादा नापसंद","Dislikes most"])}</span><br><b>${opt("like","dis")}</b></li></ul></div>
+ <div class="card"><h2>🌹 ${L(["प्रेम व अपनापन","Love & affection"])}</h2><p>${L(["प्रेम की भाषा","Love language"])}: <b>${L(LL_SHORT[a.ll])}</b></p>${barRow(L(["नज़दीकी की ज़रूरत","Need for closeness"]),T.AFF)}${barRow(L(["निजी स्पेस की ज़रूरत","Need for personal space"]),T.SPACE)}</div>
+ <div class="card"><h2>🪔 ${L(["ज्योतिषीय विवरण","Astrological details"])}</h2><ul class="pts"><li>${L(["चंद्र राशि (जन्म राशि)","Moon sign (janma rashi)"])}: <b>${ls(RASHI)[as.rashi]}</b></li><li>${L(["नक्षत्र","Nakshatra"])}: <b>${ls(NAK)[as.nak]}</b>, ${L(["चरण","pada"])} ${as.pada}</li>
+ <li>${L(["गण","Gana"])}: ${ls(GN)[GANA[as.nak]]} · ${L(["नाड़ी","Nadi"])}: ${ls(NN)[NADI(as.nak)]} · ${L(["योनि","Yoni"])}: ${ls(YN)[YONI[as.nak]]}</li><li>${L(["सूर्य राशि","Sun sign"])}: ${ls(RASHI)[as.sunR]}</li>
+ <li>${L(["मूलांक","Mulank (root number)"])} ${P.num.m} (${ls(PL)[P.num.m]}): ${ls(NT)[P.num.m]}</li><li>${L(["भाग्यांक","Bhagyank (destiny number)"])} ${P.num.b} (${ls(PL)[P.num.b]}): ${ls(NT)[P.num.b]}</li></ul>
+ ${as.guess?`<p class="note">${L(["जन्म समय नहीं दिया गया — दोपहर 12:00 मानकर गणना की गई है।","Birth time not given — calculated assuming 12:00 noon."])}</p>`:""}</div>`}
+function copySum(){
+ const R=compat(),strip=s=>s.replace(/<[^>]+>/g,"");
+ const t=`${L(["विवाह-पूर्व अनुकूलता","Pre-marriage compatibility"])}: ${nm(0)} ❤ ${nm(1)}\n${L(["समग्र परिणाम","Overall result"])}: ${R.final}% (${L(verdict(R.final)[0])})\n${L(["मनोवैज्ञानिक","Psychological"])}: ${R.psych}% · ${L(["गुण मिलान","Guna milan"])}: ${R.guna.total}/36\n`+R.D.map(d=>`• ${L(d[0])}: ${Math.round(d[1])}`).join("\n")+
+ `\n${L(["लगाव शैली","Attachment style"])}: ${nm(0)} – ${L(ATT[R.P[0].att][0])}, ${nm(1)} – ${L(ATT[R.P[1].att][0])}\n`+(R.flags.length+R.talk.length?L(["चर्चा के बिंदु","Discussion points"])+":\n"+[...R.flags,...R.talk].map(x=>"• "+(x.txt?strip(x.txt):x.pr?L(x.pr.pri):L(x.q.t))).join("\n"):"");
+ const b=$("#cpy");navigator.clipboard.writeText(t).then(()=>b.textContent="✓ "+L(["कॉपी हो गया","Copied"]),()=>b.textContent=L(["कॉपी नहीं हो सका","Could not copy"]))}
+function demo(){let s=11;const r=n=>{s=(s*9301+49297)%233280;return Math.floor(s/233280*n)};
+ S.p=[{name:L(["राहुल","Rahul"]),dob:"1996-08-14",tob:"06:30",pob:L(["जयपुर, राजस्थान","Jaipur, Rajasthan"])},{name:L(["प्रिया","Priya"]),dob:"1998-03-22",tob:"21:15",pob:L(["इंदौर, मध्य प्रदेश","Indore, Madhya Pradesh"])}];
+ S.ans=[0,1].map(()=>{const o={};allQs.forEach(q=>o[q.id]=q.type==="l"?2+r(4):r(Math.min(q.opts.length,3)));return o});
+ S.id=null;S.demo=true;go("result",{tab:0})}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+/* ===== Vivah Milan — shareable-link mode, DPDP, Google Sheet, exports ===== */
+const NOTICE_VERSION="1.0 (13-Dec-2026)";
+const HP=new URLSearchParams(location.hash.slice(1));
+const CL={m:HP.get("m"),r:HP.get("r"),u:HP.get("u"),c:HP.get("c"),l:HP.get("l")};
+const CLIENT=!!(CL.m&&CL.r&&CL.u&&CL.c&&(CL.r==="groom"||CL.r==="bride"));
+const RI=CL.r==="bride"?1:0;
+const BLEN=6+allQs.length+1;
+const APPS_SCRIPT=String.raw`var ADMIN = "__ADMIN__";
+var CLIENT = "__CLIENT__";
+var TAB = "VivahMilan", LOGTAB = "ConsentLog";
+function out(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function ts(){ return Utilities.formatDate(new Date(), "Asia/Kolkata", "dd-MM-yyyy HH:mm:ss"); }
+function logEv(ss, id, role, ev){
+  var l = ss.getSheetByName(LOGTAB) || ss.insertSheet(LOGTAB);
+  if (l.getLastRow() === 0) l.appendRow(["Time", "Match ID", "Role", "Event"]);
+  l.appendRow([ts(), id, role, ev]);
+}
+function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  var isAdmin = d.token === ADMIN, isClient = d.token === CLIENT;
+  if (!isAdmin && !isClient) return out({ok:false, error:"Wrong token"});
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (d.action === "ping" && isAdmin) return out({ok:true, msg:"Connected to " + ss.getName()});
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = ss.getSheetByName(TAB) || ss.insertSheet(TAB);
+    var n = sh.getLastRow(), blen = d.blen || 0;
+    var ids = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues().map(function(r){ return String(r[0]); }) : [];
+    var i = ids.indexOf(d.id), row = i + 2;
+    var role = d.role === "bride" ? "bride" : "groom";
+    var c0 = role === "bride" ? 11 + blen : 11;
+    var width = 10 + 2 * blen;
+    if (d.action === "create" && isAdmin) {
+      var h = d.headers;
+      sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight("bold"); sh.setFrozenRows(1);
+      var r2 = i >= 0 ? row : Math.max(2, n + 1);
+      sh.getRange(r2, 1, 1, d.row.length).setNumberFormat("@").setValues([d.row]);
+      logEv(ss, d.id, "admin", "match created");
+      return out({ok:true, msg:"Match created"});
+    }
+    if (d.action === "list" && isAdmin) {
+      var items = [];
+      if (n > 1) sh.getRange(2, 1, n - 1, width).getValues().forEach(function(r){
+        items.push({id:String(r[0]), created:r[1], gat:r[4], bat:r[6], final:r[7], gname:r[10], bname:r[10 + blen]});
+      });
+      return out({ok:true, items:items});
+    }
+    if (i < 0) return out({ok:true, exists:false, error:"Match not found"});
+    if (d.action === "get" && isAdmin) {
+      var v = sh.getRange(row, 1, 1, width).getValues()[0];
+      var gj = String(v[10 + blen - 1] || ""), bj = String(v[10 + 2 * blen - 1] || "");
+      return out({ok:true, exists:true, groom: gj ? {json:gj} : null, bride: bj ? {json:bj} : null,
+                  gat:v[4], bat:v[6]});
+    }
+    if (d.action === "setresult" && isAdmin) {
+      sh.getRange(row, 8, 1, 3).setNumberFormat("@").setValues([[d.final, d.psych, d.guna]]);
+      return out({ok:true, msg:"Result saved"});
+    }
+    if (d.action === "delete" && isAdmin) {
+      sh.deleteRow(row); logEv(ss, d.id, "admin", "match deleted (erased)");
+      return out({ok:true, msg:"Deleted from Sheet"});
+    }
+    if (d.action === "load") {
+      var m = sh.getRange(row, 1, 1, width).getValues()[0], k = c0 - 1;
+      var js = String(m[k + blen - 1] || "");
+      return out({ok:true, exists:true, name:String(m[k] || ""),
+                  mine: js ? {json:js, at:m[role === "bride" ? 6 : 4]} : null});
+    }
+    if (d.action === "submit") {
+      sh.getRange(row, c0, 1, d.vals.length).setNumberFormat("@").setValues([d.vals]);
+      sh.getRange(row, role === "bride" ? 6 : 4, 1, 2).setNumberFormat("@").setValues([[d.consentAt || "", ts()]]);
+      logEv(ss, d.id, role, "submitted (notice " + (d.notice || "") + ")");
+      return out({ok:true, msg:"Saved"});
+    }
+    if (d.action === "withdraw") {
+      sh.getRange(row, c0, 1, blen).clearContent();
+      sh.getRange(row, role === "bride" ? 6 : 4, 1, 2).setNumberFormat("@").setValues([["", "WITHDRAWN " + ts()]]);
+      logEv(ss, d.id, role, "consent withdrawn - data erased");
+      return out({ok:true, msg:"Erased"});
+    }
+    return out({ok:false, error:"Unknown action"});
+  } finally { lock.releaseLock(); }
+}`;
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",6500)}
+function homeNav(){go("home")}
+function saveCfg(){try{localStorage.setItem(KC,JSON.stringify(CFG))}catch(e){}}
+function saveRec(){try{localStorage.setItem(K,JSON.stringify(REC))}catch(e){}}
+function rnd(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,"0")).join("")}
+
+/* ---------- Google Sheet transport ---------- */
+async function callSheet(p,url,tok){
+ url=url||CFG.url;tok=tok||CFG.token;
+ const body=JSON.stringify(Object.assign({},p,{token:tok}));
+ let res;
+ try{res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body})}
+ catch(e){throw new Error(navigator.onLine?L(["Sheet से कनेक्ट नहीं हो सका — लिंक जाँचें","Could not reach the Sheet — check the link"]):L(["इंटरनेट नहीं है — बाद में फिर कोशिश करें","No internet — try again later"]))}
+ let j;try{j=await res.json()}catch(e){throw new Error(L(["URL सही नहीं — Deploy में 'Who has access: Anyone' चुनें","Wrong URL or access — choose 'Who has access: Anyone' when deploying"]))}
+ if(!j.ok)throw new Error(j.error==="Wrong token"?L(["टोकन मेल नहीं खाता","Token does not match"]):(j.error||"Sheet error"));
+ return j}
+function sheetHeaders(){const h=["Match ID","Created","Notice Version","Groom Consent At","Groom Submitted At","Bride Consent At","Bride Submitted At","Overall %","Psychological %","Guna (of 36)"];
+ ["Groom","Bride"].forEach(w=>{h.push(w+": Name",w+": Date of Birth",w+": Birth Time",w+": Birth Place",w+": Moon Sign",w+": Nakshatra");allQs.forEach(q=>h.push(w+": "+q.t[1]));h.push(w+": data (JSON)")});return h}
+function blockVals(i){const p=S.p[i],a=S.ans[i];let s=null;try{s=astro(p.dob,p.tob||"")}catch(e){}
+ const v=[p.name,p.dob,p.tob||"unknown",p.pob||"",s?RASHI.en[s.rashi]:"",s?NAK.en[s.nak]:""];
+ allQs.forEach(q=>{const x=a[q.id];v.push(x===undefined?"":q.type==="l"?x:q.opts[x][1])});
+ v.push(JSON.stringify({p,ans:a,consent:S.consent}));return v}
+
+/* ---------- DPDP notice & consent (client) ---------- */
+function noticeHtml(){
+ const f=esc(CFG.firm),e=esc(CFG.email||"—"),g=esc(CFG.grievance||CFG.email||"—"),r=+CFG.retention||12;
+ const items=LANG==="en"?[
+ `<b>Who we are (Data Fiduciary):</b> ${f}. Contact: ${e}.`,
+ "<b>Personal data collected (itemised):</b> (1) name; (2) date, time and place of birth; (3) education, work, place of upbringing, family's financial status, birth order; (4) answers about upbringing, personality, mental health and emotions, attachment style and communication; (5) life priorities, values, money habits, likes/dislikes, smoking/alcohol habit; (6) love and affection preferences.",
+ "<b>Purpose:</b> only to prepare a pre-marriage compatibility report for you and your prospective partner — individual psychological profiles, a compatibility score and an Ashtakoot guna milan. Your data will NOT be used for marketing, sold, or shared for any other purpose. Your individual answers are not shown to your partner; only the combined report prepared by us is shared.",
+ `<b>Where it is kept:</b> in ${f}'s Google Sheet (Google acts as a data processor) and, as a draft, on your phone. Reasonable security safeguards are used.`,
+ `<b>How long:</b> until the purpose is served, and at most ${r} months; then it is erased.`,
+ `<b>Withdraw consent — as easily as you give it:</b> at any time, using the “Withdraw consent &amp; erase my data” button on this same link, or by writing to ${e}. Your data is then erased. Processing done before withdrawal remains lawful.`,
+ `<b>Your rights under the DPDP Act, 2023:</b> to get a summary of your data, to correct, complete, update or erase it, to grievance redressal, and to nominate a person. Contact: ${g}.`,
+ "<b>Complaints:</b> first to our Grievance Officer above; if not resolved, you may complain to the Data Protection Board of India.",
+ "<b>Children:</b> data of a person below 18 years is not collected in this app.",
+ "<b>Consent is voluntary.</b> Without consent the report cannot be prepared."]:[
+ `<b>हम कौन हैं (डेटा फ़िड्यूशियरी):</b> ${f}। संपर्क: ${e}।`,
+ "<b>कौन सा व्यक्तिगत डेटा लिया जाता है (सूची):</b> (1) नाम; (2) जन्मतिथि, जन्म समय और जन्म स्थान; (3) शिक्षा, काम, बचपन का स्थान, परिवार की आर्थिक स्थिति, भाई-बहनों में स्थान; (4) परवरिश, व्यक्तित्व, मानसिक स्वास्थ्य व भावनाओं, लगाव शैली और संवाद के उत्तर; (5) जीवन की प्राथमिकताएँ, मूल्य, पैसे की आदतें, पसंद-नापसंद, धूम्रपान/शराब की आदत; (6) प्रेम व अपनेपन की पसंद।",
+ "<b>उद्देश्य:</b> केवल आपके और आपके भावी जीवनसाथी के लिए विवाह-पूर्व अनुकूलता रिपोर्ट बनाना — व्यक्तिगत मनोवैज्ञानिक प्रोफ़ाइल, अनुकूलता स्कोर और अष्टकूट गुण मिलान। आपका डेटा मार्केटिंग, बिक्री या किसी अन्य उद्देश्य के लिए उपयोग या साझा नहीं होगा। आपके व्यक्तिगत उत्तर आपके साथी को नहीं दिखाए जाते; केवल हमारी बनाई संयुक्त रिपोर्ट साझा होती है।",
+ `<b>डेटा कहाँ रहेगा:</b> ${f} की Google Sheet में (Google डेटा प्रोसेसर के रूप में) और ड्राफ़्ट के रूप में आपके फ़ोन पर। उचित सुरक्षा उपाय अपनाए जाते हैं।`,
+ `<b>कितने समय तक:</b> उद्देश्य पूरा होने तक, अधिकतम ${r} माह; उसके बाद डेटा मिटा दिया जाएगा।`,
+ `<b>सहमति वापस लेना — उतना ही आसान जितना देना:</b> कभी भी, इसी लिंक पर “सहमति वापस लें व मेरा डेटा मिटाएँ” बटन से, या ${e} पर लिखकर। इसके बाद डेटा मिटा दिया जाएगा। वापसी से पहले की प्रोसेसिंग वैध रहेगी।`,
+ `<b>DPDP अधिनियम, 2023 के तहत आपके अधिकार:</b> अपने डेटा का सारांश पाना, उसे सुधारना, पूरा करना, अद्यतन करना या मिटवाना, शिकायत निवारण, और किसी व्यक्ति को नामित करना। संपर्क: ${g}।`,
+ "<b>शिकायत:</b> पहले ऊपर दिए शिकायत अधिकारी से; समाधान न हो तो भारत के डेटा संरक्षण बोर्ड (Data Protection Board of India) में।",
+ "<b>बच्चे:</b> 18 वर्ष से कम आयु के व्यक्ति का डेटा इस ऐप में नहीं लिया जाता।",
+ "<b>सहमति स्वैच्छिक है।</b> सहमति के बिना रिपोर्ट नहीं बन सकती।"];
+ return `<h2>${L(["गोपनीयता नोटिस व सहमति","Privacy Notice & Consent"])}</h2><p class="mute">${L(["डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 · नोटिस संस्करण ","Digital Personal Data Protection Act, 2023 · Notice version "])}${NOTICE_VERSION}</p><ol style="padding-left:20px">${items.map(x=>`<li style="margin:8px 0">${x}</li>`).join("")}</ol>`}
+function consent(){
+ app.innerHTML=`<div class="card">${noticeHtml()}
+ <label class="chk"><input type="checkbox" id="c1"><span>${L(["मैंने नोटिस पढ़ लिया है और ऊपर बताए उद्देश्य के लिए अपने व्यक्तिगत डेटा की प्रोसेसिंग की स्वेच्छा से सहमति देता/देती हूँ।","I have read the notice and freely consent to the processing of my personal data for the purpose stated above."])}</span></label>
+ <label class="chk"><input type="checkbox" id="c3"><span>${L(["मेरी आयु 18 वर्ष या उससे अधिक है।","I am 18 years of age or older."])}</span></label>
+ <div class="row"><button class="btn alt" onclick="go('home')">${L(["सहमत नहीं","I do not consent"])}</button><button class="btn" onclick="acceptConsent()">${L(["सहमत हूँ — आगे","I agree — continue"])}</button></div></div>`}
+function acceptConsent(){
+ if(!($("#c1").checked&&$("#c3").checked)){toast(L(["आगे बढ़ने के लिए दोनों बॉक्स पर टिक करें।","Please tick both boxes to continue."]));return}
+ S.consent={at:new Date().toLocaleString("en-IN"),notice:NOTICE_VERSION,lang:LANG};save();go("profile")}
+
+/* ---------- Client screens ---------- */
+function msgscreen(){app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">${S.msgIcon||"ℹ️"}</div><h2>${S.msgTitle||""}</h2><p class="mute">${S.msgBody||""}</p>${S.msgRetry?`<button class="btn" onclick="${S.msgRetry}">${L(["फिर कोशिश करें","Try again"])}</button>`:""}</div>`}
+function showMsg(icon,title,body,retry){S.msgIcon=icon;S.msgTitle=title;S.msgBody=body;S.msgRetry=retry||"";go("msgscreen")}
+async function clientInit(){
+ S.person=RI;
+ app.innerHTML=`<div class="card" style="text-align:center"><h2>⏳ ${L(["लोड हो रहा है…","Loading…"])}</h2></div>`;
+ let d=null;try{d=JSON.parse(localStorage.getItem("vm-draft-"+CL.m+"-"+CL.r)||"null")}catch(e){}
+ try{const j=await callSheet({action:"load",id:CL.m,role:CL.r,blen:BLEN},CL.u,CL.c);
+  if(!j.exists){showMsg("⚠️",L(["लिंक मान्य नहीं","Invalid link"]),L(["यह लिंक सही नहीं है या हटा दिया गया है। कृपया भेजने वाले से संपर्क करें।","This link is not valid or has been removed. Please contact the sender."]));return}
+  if(j.mine&&j.mine.json&&!d){const o=JSON.parse(j.mine.json);S.p[RI]=o.p;S.ans[RI]=o.ans;S.consent=o.consent;S.submitted=j.mine.at||"✔"}
+  else if(!d)S.p[RI].name=j.name||"";
+  if(!j.mine&&d&&d.submitted){d.submitted=null}
+ }catch(e){S.loadErr=e.message;if(!d){showMsg("⚠️",L(["कनेक्ट नहीं हो सका","Could not connect"]),esc(e.message),"clientInit()");return}}
+ if(d){S.p[RI]=d.p;S.ans[RI]=d.ans;S.consent=d.consent;S.submitted=d.submitted}
+ go("home")}
+function homeClient(){
+ const nm0=esc(S.p[RI].name||""),pr=allQs.filter(q=>S.ans[RI][q.id]!==undefined).length;
+ app.innerHTML=`<div class="card"><h2>${L(["नमस्ते","Hello"])}${nm0?", "+nm0:""} 🙏</h2>
+ <p class="mute">${L(["यह <b>"+esc(CFG.firm==="Your Firm Name"?"Vivah Milan":CFG.firm)+"</b> की विवाह-पूर्व अनुकूलता प्रश्नावली है। इसे आप अपनी सुविधा से भर सकते हैं — लगभग 15 मिनट। बीच में रुककर बाद में इसी लिंक से जारी रख सकते हैं। आपके उत्तर आपके साथी को नहीं दिखाए जाएँगे।","This is a pre-marriage compatibility questionnaire. Fill it at your convenience — about 15 minutes. You can pause and continue later using the same link. Your answers are not shown to your partner."])}</p>
+ <p><span class="who">${role(RI)}</span> ${S.submitted?`<span class="tag t-ok">✔ ${L(["जमा हो चुका","Submitted"])}</span>`:pr?`<span class="tag t-warn">${pr}/${allQs.length}</span>`:""}</p>
+ ${S.loadErr?`<p class="note">⚠ ${esc(S.loadErr)}</p>`:""}
+ <button class="btn" onclick="go('${S.consent?"profile":"consent"}')">${S.submitted?L(["मेरे उत्तर देखें / बदलें","Review / update my answers"]):pr?L(["जारी रखें","Continue"]):L(["शुरू करें","Start"])}</button>
+ ${S.consent?`<button class="btn alt" onclick="withdrawMine()">${L(["सहमति वापस लें व मेरा डेटा मिटाएँ","Withdraw consent & erase my data"])}</button>`:""}</div>`}
+function profile(){
+ const i=RI,p=S.p[i];
+ app.innerHTML=`<div class="card"><span class="who">${role(i)}</span>
+ <label class="f" for="n${i}">${L(["पूरा नाम","Full name"])}</label><input class="in" id="n${i}" value="${esc(p.name)}">
+ <label class="f" for="d${i}">${L(["जन्मतिथि","Date of birth"])}</label><input class="in" type="date" id="d${i}" value="${p.dob}" max="2010-12-31">
+ <label class="f" for="t${i}">${L(["जन्म समय","Time of birth"])} <span class="mute" style="font-weight:400">${L(["(गुण मिलान के लिए; पता न हो तो खाली छोड़ें)","(for guna milan; leave empty if unknown)"])}</span></label><input class="in" type="time" id="t${i}" value="${p.tob||""}">
+ <label class="f" for="pl${i}">${L(["जन्म स्थान","Place of birth"])}</label><input class="in" id="pl${i}" value="${esc(p.pob||"")}" placeholder="${L(["शहर, राज्य","City, state"])}"></div>
+ <p class="mute">${L(["जन्म समय भारतीय समय (IST) माना जाएगा। समय न पता हो तो दोपहर 12:00 मानकर गणना होगी।","Birth time is taken as Indian Standard Time (IST). If unknown, 12:00 noon is assumed."])}</p>
+ <div class="row"><button class="btn alt" onclick="go('home')">${L(["पीछे","Back"])}</button><button class="btn" onclick="saveProf()">${L(["आगे — प्रश्नावली","Next — Questionnaire"])}</button></div>`}
+function saveProf(){
+ const i=RI,name=$("#n"+i).value.trim(),dob=$("#d"+i).value;
+ if(!name||!dob){toast(L(["कृपया नाम और जन्मतिथि भरें।","Please enter your name and date of birth."]));return}
+ if(age(dob)<18){toast(L(["18 वर्ष से कम आयु का डेटा इस ऐप में नहीं लिया जा सकता (DPDP अधिनियम)।","Data of a person under 18 cannot be taken in this app (DPDP Act)."]));return}
+ S.p[i]={name,dob,tob:$("#t"+i).value,pob:$("#pl"+i).value.trim()};save();
+ let k=SECS.findIndex(s=>s.qs.some(q=>S.ans[i][q.id]===undefined));if(k<0)k=0;
+ go("quiz",{person:i,sec:k})}
+async function submitMine(){
+ save();app.innerHTML=`<div class="card" style="text-align:center"><h2>⏳ ${L(["भेजा जा रहा है…","Sending…"])}</h2></div>`;
+ try{await callSheet({action:"submit",id:CL.m,role:CL.r,blen:BLEN,vals:blockVals(RI),consentAt:S.consent&&S.consent.at,notice:NOTICE_VERSION},CL.u,CL.c);
+  S.submitted=new Date().toLocaleString("en-IN");save();go("thanks")}
+ catch(e){showMsg("⚠️",L(["भेजा नहीं जा सका","Could not send"]),esc(e.message)+"<br>"+L(["आपके उत्तर इस फ़ोन में सुरक्षित हैं।","Your answers are safe on this phone."]),"submitMine()")}}
+function thanks(){app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:48px">🎉</div><h2>${L(["धन्यवाद!","Thank you!"])}</h2>
+ <p class="mute">${L(["आपके उत्तर सफलतापूर्वक जमा हो गए। दोनों के उत्तर आने पर रिपोर्ट "+esc(CFG.firm==="Your Firm Name"?"आपके सलाहकार":CFG.firm)+" द्वारा साझा की जाएगी। आप चाहें तो इसी लिंक से उत्तर बाद में बदल सकते हैं।","Your answers were submitted. Once both of you have answered, the report will be shared by your advisor. You can update your answers later using the same link."])}</p>
+ <button class="btn alt" onclick="go('home')">${L(["मेरे उत्तर देखें / बदलें","Review / update my answers"])}</button>
+ <button class="btn alt" onclick="withdrawMine()">${L(["सहमति वापस लें व मेरा डेटा मिटाएँ","Withdraw consent & erase my data"])}</button></div>`}
+async function withdrawMine(){
+ if(!confirm(L(["सहमति वापस लेकर आपका सारा डेटा हमेशा के लिए मिटा दिया जाएगा। जारी रखें?","Your consent will be withdrawn and all your data permanently erased. Continue?"])))return;
+ try{await callSheet({action:"withdraw",id:CL.m,role:CL.r,blen:BLEN},CL.u,CL.c)}catch(e){toast("✘ "+e.message);return}
+ try{localStorage.removeItem("vm-draft-"+CL.m+"-"+CL.r)}catch(e){}
+ S.p[RI]={name:"",dob:"",tob:"",pob:""};S.ans[RI]={};S.consent=null;S.submitted=null;
+ showMsg("✅",L(["डेटा मिटा दिया गया","Your data has been erased"]),L(["आपकी सहमति वापस ले ली गई है और आपका डेटा मिटा दिया गया है।","Your consent is withdrawn and your data is erased."]))}
+
+/* ---------- Admin screens ---------- */
+function home(){CLIENT?homeClient():homeAdmin()}
+function homeAdmin(){
+ const recs=Object.values(REC).sort((a,b)=>a.id<b.id?1:-1),cfgOk=CFG.url&&CFG.token&&CFG.ctoken&&CFG.app;
+ const st=t=>!t?"⏳":String(t).startsWith("WITHDRAWN")?"✘":"✔";
+ app.innerHTML=`<div class="card"><h2>${L(["विवाह-पूर्व अनुकूलता — प्रबंधन","Pre-marriage compatibility — dashboard"])} 💞</h2>
+ <p class="mute">${L(["नया मिलान बनाएँ → वर और वधू को अलग-अलग लिंक भेजें → वे अपनी सुविधा से भरें → दोनों के जमा होते ही रिपोर्ट खोलें और PDF / Word में निर्यात करें।","Create a match → send separate links to the groom and bride → each fills in at their convenience → open the report once both have submitted and export it to PDF / Word."])}</p>
+ <div class="row"><button class="btn" onclick="go('newmatch')">➕ ${L(["नया मिलान","New match"])}</button><button class="btn alt" onclick="refreshAll()">🔄 ${L(["रिफ़्रेश","Refresh"])}</button></div>
+ <button class="btn alt" onclick="demo()">✨ ${L(["डेमो रिपोर्ट देखें","See a demo report"])}</button>
+ ${cfgOk?"":`<p class="note">⚠ ${L(["पहले ⚙ सेटिंग्स में फ़र्म की जानकारी, Google Sheet का Apps Script URL और इस ऐप का लिंक डालें।","First add your firm details, the Google Sheet Apps Script URL and this app's link in ⚙ Settings."])}</p>`}</div>
+ <div class="card"><h2>${L(["मिलान की सूची","Matches"])}</h2>
+ ${recs.length?recs.map(r=>`<div class="rec"><div><b>${esc(r.gname||"—")} ❤ ${esc(r.bname||"—")}</b><div class="mute">${L(["वर","Groom"])} ${st(r.gat)} · ${L(["वधू","Bride"])} ${st(r.bat)}${r.final?` · ${esc(r.final)}%`:""}</div></div>
+ <div class="rbt"><button title="Report" onclick="openRec('${r.id}')">📄</button><button title="Links" onclick="showLinks('${r.id}')">🔗</button><button title="Erase" onclick="eraseRec('${r.id}')">🗑</button></div></div>`).join(""):`<p class="mute">${L(["अभी कोई मिलान नहीं।","No matches yet."])}</p>`}</div>
+ <p class="note">${L(["⏳ = अभी नहीं भरा · ✔ = जमा हो गया · ✘ = सहमति वापस ली गई","⏳ = not yet filled · ✔ = submitted · ✘ = consent withdrawn"])}</p>`}
+function newmatch(){app.innerHTML=`<div class="card"><h2>➕ ${L(["नया मिलान","New match"])}</h2>
+ <label class="f">${L(["वर का नाम","Groom's name"])}</label><input class="in" id="gn"><label class="f">${L(["वधू का नाम","Bride's name"])}</label><input class="in" id="bn">
+ <p class="mute">${L(["नाम केवल पहचान के लिए है; हर व्यक्ति लिंक खोलकर अपना नाम सुधार सकता है।","Names are only for identification; each person can correct their name in their own link."])}</p>
+ <div class="row"><button class="btn alt" onclick="go('home')">${L(["पीछे","Back"])}</button><button class="btn" onclick="createMatch()">${L(["लिंक बनाएँ","Create links"])}</button></div></div>`}
+async function createMatch(){
+ if(!(CFG.url&&CFG.token&&CFG.ctoken&&CFG.app)){toast(L(["पहले ⚙ सेटिंग्स पूरी करें।","Complete ⚙ Settings first."]));return}
+ const gn=$("#gn").value.trim(),bn=$("#bn").value.trim();if(!gn||!bn){toast(L(["दोनों नाम भरें।","Enter both names."]));return}
+ const id="VM-"+new Date().toISOString().replace(/\D/g,"").slice(0,12)+"-"+rnd(4),blank=n=>[n].concat(Array(BLEN-1).fill(""));
+ const row=[id,new Date().toLocaleString("en-IN"),NOTICE_VERSION,"","","","","","",""].concat(blank(gn),blank(bn));
+ toast("⏳ …");
+ try{await callSheet({action:"create",id,blen:BLEN,headers:sheetHeaders(),row});
+  REC[id]={id,gname:gn,bname:bn,gat:"",bat:"",final:""};saveRec();toast("✔");showLinks(id)}catch(e){toast("✘ "+e.message)}}
+function linkFor(id,i){return CFG.app.replace(/#.*$/,"")+"#"+new URLSearchParams({m:id,r:i?"bride":"groom",u:CFG.url,c:CFG.ctoken,l:(S.ll||["hi","hi"])[i]}).toString()}
+function showLinks(id){S.linkId=id;S.ll=S.ll||["hi","hi"];go("links")}
+function links(){const r=REC[S.linkId];if(!r){go("home");return}
+ app.innerHTML=`<div class="card"><h2>🔗 ${esc(r.gname)} ❤ ${esc(r.bname)}</h2><p class="mute">${L(["हर व्यक्ति को उसका अपना लिंक भेजें। लिंक निजी है — किसी और से साझा न करें।","Send each person their own link. The link is private — do not share it with anyone else."])}</p></div>`+
+ [0,1].map(i=>`<div class="card"><b>${role(i)}: ${esc(i?r.bname:r.gname)}</b>
+ <label class="f">${L(["लिंक की भाषा","Link language"])}</label><select class="in" onchange="S.ll[${i}]=this.value;links()"><option value="hi" ${S.ll[i]==="hi"?"selected":""}>हिंदी</option><option value="en" ${S.ll[i]==="en"?"selected":""}>English</option></select>
+ <textarea class="in" id="lk${i}" rows="3" readonly style="margin-top:8px;font-size:12px">${esc(linkFor(r.id,i))}</textarea>
+ <div class="row"><button class="btn alt" onclick="copyLink(${i})">${L(["कॉपी","Copy"])}</button><button class="btn green" onclick="waLink(${i})">WhatsApp</button></div></div>`).join("")+
+ `<button class="btn alt" onclick="go('home')">← ${L(["होम","Home"])}</button>`}
+function msgFor(i){const r=REC[S.linkId],l=S.ll[i],f=CFG.firm==="Your Firm Name"?"Vivah Milan":CFG.firm;
+ return (l==="en"?`Hello ${i?r.bname:r.gname}! Here is your private link for the Vivah Milan pre-marriage questionnaire from ${f}. Please fill it at your convenience (about 15 minutes):\n`:`नमस्ते ${i?r.bname:r.gname}! ${f} की ओर से Vivah Milan विवाह-पूर्व प्रश्नावली का आपका निजी लिंक। कृपया अपनी सुविधा से भरें (लगभग 15 मिनट):\n`)+linkFor(r.id,i)}
+function copyLink(i){const t=linkFor(S.linkId,i);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("✔ "+L(["कॉपी हो गया","Copied"])),()=>{const e=$("#lk"+i);e.select();document.execCommand("copy");toast("✔ "+L(["कॉपी हो गया","Copied"]))})}
+function waLink(i){window.open("https://wa.me/?text="+encodeURIComponent(msgFor(i)),"_blank")}
+async function refreshAll(silent){
+ if(!(CFG.url&&CFG.token)){if(!silent)toast(L(["⚙ सेटिंग्स में Sheet जोड़ें","Add the Sheet in ⚙ Settings"]));return}
+ try{const j=await callSheet({action:"list",blen:BLEN});const n={};j.items.forEach(x=>{n[x.id]={id:x.id,gname:x.gname,bname:x.bname,gat:x.gat,bat:x.bat,final:x.final}});REC=n;saveRec();if(S.screen==="home")home();if(!silent)toast("✔")}
+ catch(e){if(!silent)toast("✘ "+e.message)}}
+async function openRec(id){
+ toast("⏳ …");
+ try{const j=await callSheet({action:"get",id,blen:BLEN});
+  if(!j.groom||!j.bride){toast(L(["अभी दोनों के उत्तर जमा नहीं हुए — ","Both have not submitted yet — "])+L(["वर","Groom"])+" "+(j.groom?"✔":"⏳")+" · "+L(["वधू","Bride"])+" "+(j.bride?"✔":"⏳"));return}
+  const g=JSON.parse(j.groom.json),b=JSON.parse(j.bride.json);
+  S.id=id;S.p=[g.p,b.p];S.ans=[g.ans,b.ans];S.demo=false;
+  if(!(done(0)&&done(1))){toast(L(["किसी के उत्तर अधूरे हैं।","Someone's answers are incomplete."]));return}
+  const R=compat();go("result",{tab:0});
+  callSheet({action:"setresult",id,blen:BLEN,final:R.final,psych:R.psych,guna:R.guna.total}).catch(()=>{})}
+ catch(e){toast("✘ "+e.message)}}
+async function eraseRec(id){const r=REC[id];if(!r)return;
+ if(!confirm(L(["इस मिलान का पूरा डेटा Google Sheet से हमेशा के लिए मिटाएँ?","Permanently erase all data of this match from the Google Sheet?"])))return;
+ try{await callSheet({action:"delete",id,blen:BLEN});delete REC[id];saveRec();toast(L(["मिटा दिया गया।","Erased."]));home()}catch(e){toast("✘ "+e.message)}}
+
+/* ---------- Settings ---------- */
+function settings(){
+ if(!CFG.token||!CFG.ctoken){CFG.token=CFG.token||rnd(14);CFG.ctoken=CFG.ctoken||rnd(14);saveCfg()}
+ app.innerHTML=`<div class="card"><h2>⚙ ${L(["सेटिंग्स","Settings"])}</h2>
+ <p class="mute">${L(["डेटा फ़िड्यूशियरी की जानकारी — DPDP नोटिस में दिखेगी","Data Fiduciary details — shown in the DPDP notice"])}</p>
+ <label class="f">${L(["फ़र्म / संस्था का नाम","Firm / organisation name"])}</label><input class="in" id="s_firm" value="${esc(CFG.firm)}">
+ <label class="f">${L(["संपर्क ईमेल","Contact email"])}</label><input class="in" id="s_email" type="email" value="${esc(CFG.email)}">
+ <label class="f">${L(["शिकायत अधिकारी व संपर्क","Grievance officer & contact"])}</label><input class="in" id="s_gr" value="${esc(CFG.grievance)}">
+ <label class="f">${L(["डेटा रखने की अधिकतम अवधि (माह)","Maximum retention (months)"])}</label><input class="in" id="s_ret" type="number" min="1" max="120" value="${CFG.retention}">
+ <h3>Google Sheet & ${L(["ऐप लिंक","app link"])}</h3>
+ <label class="f">${L(["इस ऐप का वेब लिंक (जहाँ आपने फ़ाइल होस्ट की)","This app's web link (where you hosted the file)"])}</label><input class="in" id="s_app" placeholder="https://…netlify.app/" value="${esc(CFG.app)}">
+ <label class="f">${L(["Apps Script वेब-ऐप URL","Apps Script web-app URL"])}</label><input class="in" id="s_url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(CFG.url)}">
+ <label class="f">${L(["एडमिन टोकन (केवल आपके लिए)","Admin token (only for you)"])}</label><input class="in" id="s_tok" value="${esc(CFG.token)}">
+ <label class="f">${L(["क्लाइंट टोकन (लिंक में जाता है)","Client token (goes inside the links)"])}</label><input class="in" id="s_ctok" value="${esc(CFG.ctoken)}">
+ <div class="row"><button class="btn alt" onclick="testConn()">${L(["कनेक्शन जाँचें","Test connection"])}</button><button class="btn" onclick="saveSettings()">${L(["सेव करें","Save"])}</button></div></div>
+ <div class="card"><h2>${L(["सेट-अप के 6 कदम (एक बार)","Set-up in 6 steps (one time)"])}</h2>
+ <ol style="padding-left:20px"><li>${L(["इस HTML फ़ाइल को मुफ़्त होस्ट करें: <b>app.netlify.com/drop</b> पर फ़ाइल खींचकर डालें (या GitHub Pages)। मिला लिंक ऊपर 'ऐप का वेब लिंक' में डालें।","Host this HTML file free: drag it onto <b>app.netlify.com/drop</b> (or use GitHub Pages). Paste the link you get above in 'app web link'."])}</li>
+ <li>${L(["अपनी Google Sheet खोलें → <b>Extensions → Apps Script</b>।","Open your Google Sheet → <b>Extensions → Apps Script</b>."])}</li>
+ <li>${L(["वहाँ का पूरा कोड हटाकर नीचे का कोड पेस्ट करें (<b>कोड कॉपी</b>)।","Delete the code there and paste the code below (<b>Copy code</b>)."])}</li>
+ <li>${L(["<b>Deploy → New deployment → Web app</b>; Execute as: <b>Me</b>; Who has access: <b>Anyone</b> → Deploy → अनुमति दें।","<b>Deploy → New deployment → Web app</b>; Execute as: <b>Me</b>; Who has access: <b>Anyone</b> → Deploy → authorise."])}</li>
+ <li>${L(["मिला <b>Web app URL</b> ऊपर डालें और सेव करें।","Paste the <b>Web app URL</b> above and Save."])}</li>
+ <li>${L(["<b>कनेक्शन जाँचें</b> दबाएँ।","Tap <b>Test connection</b>."])}</li></ol>
+ <textarea id="gs" class="in" rows="9" readonly style="font:12px monospace"></textarea>
+ <button class="btn alt" onclick="copyScript()">${L(["कोड कॉपी","Copy code"])}</button>
+ <p class="note">${L(["टोकन बदलें तो कोड फिर से कॉपी करके Deploy → Manage deployments → Edit → New version करें, और पुराने भेजे लिंक दोबारा बनाएँ। Sheet में 'VivahMilan' टैब (डेटा) और 'ConsentLog' टैब (सहमति का रिकॉर्ड) अपने-आप बनते हैं।","If you change a token, copy the script again, redeploy a new version, and regenerate the links you sent. The 'VivahMilan' tab (data) and 'ConsentLog' tab (consent record) are created automatically."])}</p></div>
+ <button class="btn alt" onclick="go('home')">← ${L(["होम","Home"])}</button>`;
+ $("#gs").value=APPS_SCRIPT.replace("__ADMIN__",CFG.token).replace("__CLIENT__",CFG.ctoken)}
+function readSettings(){CFG.firm=$("#s_firm").value.trim()||"Your Firm Name";CFG.email=$("#s_email").value.trim();CFG.grievance=$("#s_gr").value.trim();CFG.retention=+$("#s_ret").value||12;CFG.app=$("#s_app").value.trim();CFG.url=$("#s_url").value.trim();CFG.token=$("#s_tok").value.trim();CFG.ctoken=$("#s_ctok").value.trim();saveCfg()}
+function saveSettings(){readSettings();toast(L(["सेटिंग्स सेव हो गईं ✔","Settings saved ✔"]));go("home");refreshAll(true)}
+async function testConn(){readSettings();if(!CFG.url){toast(L(["पहले Web app URL डालें।","Enter the Web app URL first."]));return}toast("⏳ …");try{const j=await callSheet({action:"ping"});toast("✔ "+j.msg)}catch(e){toast("✘ "+e.message)}}
+function copyScript(){const t=APPS_SCRIPT.replace("__ADMIN__",CFG.token).replace("__CLIENT__",CFG.ctoken);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("✔ "+L(["कॉपी हो गया","Copied"])),()=>{$("#gs").select();document.execCommand("copy");toast("✔ "+L(["कॉपी हो गया","Copied"]))})}
+
+/* ---------- Export: PDF (Save as PDF) and Word ---------- */
+function fullReport(){const R=compat();return {R,html:compatView(R)+'<div class="pbk"></div>'+personView(0,R.P[0])+'<div class="pbk"></div>'+personView(1,R.P[1])}}
+function fname(ext){const f=s=>(s||"x").replace(/[^\p{L}\p{N}]+/gu,"_");return "VivahMilan_"+f(S.p[0].name)+"_"+f(S.p[1].name)+"."+ext}
+function exportPDF(){const {html}=fullReport();const pa=document.getElementById("printarea"),old=document.title;
+ pa.innerHTML='<h1 class="ptitle">Vivah Milan</h1>'+html;document.title=fname("pdf").replace(".pdf","");
+ toast(L(["खुलने वाली विंडो में 'PDF के रूप में सेव करें' चुनें।","In the window that opens choose 'Save as PDF'."]));
+ setTimeout(()=>{window.print();setTimeout(()=>{pa.innerHTML="";document.title=old},800)},400)}
+function dl(name,mime,content){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function wordHtml(){const {R,html}=fullReport();
+ const h=html.replace(/<svg class="ring"[\s\S]*?<\/svg>/,`<h1 align="center" style="font-size:34pt;color:#7a1f3d">${R.final}%</h1>`)
+  .replace(/<div class="bar"><i style="width:([\d.]+)%"><\/i><\/div>/g,(m,w)=>`<table width="100%" cellspacing="0" cellpadding="0"><tr><td width="${Math.max(1,Math.round(w))}%" bgcolor="#C2185B" height="8"></td><td bgcolor="#F3E5F5" height="8"></td></tr></table>`)
+  .replace(/<div class="pbk"><\/div>/g,'<br style="page-break-before:always">');
+ const css="body{font-family:'Nirmala UI','Segoe UI',Calibri,sans-serif;font-size:10.5pt;color:#2b1a1f}h2{color:#7a1f3d;font-size:15pt}h3{color:#a3324f}.card{border:1px solid #e6c9d6;padding:8pt;margin:8pt 0}.mute{color:#7a6a6f;font-size:9.5pt}.tag{font-weight:bold}.t-ok{color:#2f7d5b}.t-warn{color:#b7791f}.t-bad{color:#b3383b}.note{background:#f6ebe0;color:#6d4c41;font-size:9.5pt}.pair div{background:#f6ebe0;padding:3pt}.split div{background:#f6ebe0;padding:4pt;text-align:center}table.k{border-collapse:collapse}table.k td,table.k th{border:1px solid #ddd;padding:3pt}.sample{color:#b7791f;font-weight:bold}.dim{margin:5pt 0}.h{font-weight:bold}";
+ return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Vivah Milan</title><style>${css}</style></head><body><h1 style="color:#7a1f3d">Vivah Milan</h1>${h}</body></html>`}
+function exportWord(){dl(fname("doc"),"application/msword;charset=utf-8","﻿"+wordHtml());toast("✔ "+fname("doc"))}
+
+function startApp(){
+ try{if(CLIENT&&(CL.l==="en"||CL.l==="hi")&&!localStorage.getItem("komal-lang")){LANG=CL.l;hdr()}}catch(e){}
+ if(CLIENT){clientInit()}else{render();refreshAll(true)}}
+
+hdr();startApp();
+</script>
+</body>
+</html>
